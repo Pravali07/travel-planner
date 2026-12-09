@@ -33,7 +33,7 @@ The current version displays three sample destinations: Paris, Tokyo, and New Yo
 Clone the repository:
 
 ```bash
-git clone git@github-personal:Pravali07/travel-planner.git
+git clone https://github.com/Pravali07/travel-planner.git
 cd travel-planner
 ```
 
