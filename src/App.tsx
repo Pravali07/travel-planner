@@ -10,7 +10,7 @@ function App() {
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
         <header className="flex items-center justify-between">
           <a href="#" className="group flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#183f35] text-xl text-[#f4d7a1] shadow-lg shadow-emerald-950/10 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e7dcc7] bg-[#f2eadb] text-xl text-[#916d39] shadow-sm transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
               ✳
             </span>
             <span>
@@ -46,37 +46,37 @@ function App() {
           </a>
         </header>
 
-        <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-[#183f35] shadow-[0_24px_70px_rgba(24,63,53,0.16)]">
+        <section className="relative mt-8 overflow-hidden rounded-[2rem] border border-[#e8dfcf] bg-[#f3eddf] shadow-[0_18px_55px_rgba(73,77,58,0.09)]">
           <img
             src="/images/queenstown.png"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover opacity-25"
+            className="absolute inset-y-0 right-0 h-full w-full object-cover object-center opacity-25 sm:w-[68%] sm:opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#102f29] via-[#183f35]/95 to-[#183f35]/55" />
-          <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#e9c78e]/15 blur-3xl" />
-          <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-teal-200/10 blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#f5f0e5] via-[#f5f0e5]/95 to-[#f5f0e5]/65" />
+          <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#d9b879]/20 blur-3xl" />
+          <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-white/55 blur-3xl" />
 
           <div className="relative grid gap-10 px-6 py-11 sm:px-10 sm:py-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:px-14 lg:py-16">
             <div className="max-w-3xl animate-hero-in">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3d6a2] backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#f3d6a2] shadow-[0_0_12px_#f3d6a2]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#c5a775]/35 bg-white/70 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#87683c] shadow-sm backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#b58a4b] shadow-[0_0_10px_#d2ad70]" />
                 A little space for big dreams
               </span>
-              <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-white sm:text-5xl lg:text-7xl">
+              <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-[#183f35] sm:text-5xl lg:text-7xl">
                 The world is yours
-                <span className="block font-serif font-normal italic tracking-[-0.04em] text-[#efcc91]">
+                <span className="block font-serif font-normal italic tracking-[-0.04em] text-[#a87943]">
                   to wander.
                 </span>
               </h1>
-              <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
+              <p className="mt-6 max-w-xl text-sm leading-7 text-[#596b60] sm:text-base">
                 Keep every someday somewhere. Discover places that move you,
                 dream up your next escape, and build a bucket list worth looking
                 back on.
               </p>
               <a
                 href="#destinations"
-                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#f1d39e] px-6 py-3.5 text-sm font-bold text-[#173d33] shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#183f35] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#183f35]/15 transition-all duration-300 hover:-translate-y-1 hover:bg-[#245a49] hover:shadow-xl"
               >
                 Explore destinations
                 <span
@@ -89,29 +89,29 @@ function App() {
             </div>
 
             <div className="animate-hero-in animation-delay-150 lg:justify-self-end">
-              <div className="w-full max-w-xs rounded-[1.5rem] border border-white/20 bg-white/[0.09] p-5 shadow-2xl shadow-black/10 backdrop-blur-md sm:p-6">
+              <div className="w-full max-w-xs rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_18px_45px_rgba(72,75,58,0.13)] backdrop-blur-md sm:p-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#788278]">
                     Your inspiration board
                   </span>
-                  <span className="text-[#f1d39e]">✦</span>
+                  <span className="text-[#b58a4b]">✦</span>
                 </div>
                 <div className="mt-6 flex items-end gap-3">
-                  <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-white">
+                  <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-[#183f35]">
                     {String(destinations.length).padStart(2, "0")}
                   </span>
-                  <span className="pb-1 text-sm leading-5 text-white/65">
+                  <span className="pb-1 text-sm leading-5 text-[#718075]">
                     places to
                     <br />
                     fall in love with
                   </span>
                 </div>
-                <div className="my-5 h-px bg-white/15" />
+                <div className="my-5 h-px bg-[#e8e5dc]" />
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/55">
+                  <span className="text-[#788278]">
                     The adventure starts here
                   </span>
-                  <span className="font-semibold text-[#f1d39e]">
+                  <span className="font-semibold text-[#9a7541]">
                     Let’s go ↗
                   </span>
                 </div>
@@ -119,19 +119,19 @@ function App() {
                   <img
                     src="/images/paris.png"
                     alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                    className="h-10 w-10 rounded-full border-2 border-white object-cover"
                   />
                   <img
                     src="/images/tokyo.png"
                     alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                    className="h-10 w-10 rounded-full border-2 border-white object-cover"
                   />
                   <img
                     src="/images/maldives.png"
                     alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                    className="h-10 w-10 rounded-full border-2 border-white object-cover"
                   />
-                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#21483d] bg-[#f1d39e] text-[10px] font-extrabold text-[#173d33]">
+                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-[#183f35] text-[10px] font-extrabold text-[#f1d39e]">
                     +27
                   </span>
                 </div>
