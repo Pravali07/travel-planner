@@ -2,40 +2,60 @@ import { useEffect, useState } from "react";
 import type { Trip, TripStatus } from "../types/trips";
 
 const STORAGE_KEY = "wanderlist-trips";
+
 export const useTrips = () => {
   const [trips, setTrips] = useState<Trip[]>(() => {
     const storedTrips = localStorage.getItem(STORAGE_KEY);
+
     if (storedTrips) {
       try {
-        const parsedTrips = JSON.parse(storedTrips);
+        const parsedTrips: unknown = JSON.parse(storedTrips);
+
         if (Array.isArray(parsedTrips)) {
-          return parsedTrips;
+          // Keep trips created before destination selection was introduced compatible.
+          return parsedTrips.map((trip) => ({
+            ...trip,
+            destinationIds: Array.isArray(trip.destinationIds)
+              ? trip.destinationIds
+              : [],
+          })) as Trip[];
         }
       } catch (error) {
         console.error("Error parsing stored trips:", error);
       }
     }
+
     return [];
   });
 
-  // Persist trips to localStorage whenever they change
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
   }, [trips]);
 
   const addTrip = (newTrip: Omit<Trip, "id">) => {
-    setTrips((prevTrips) => {
-      const nextId = Math.max(0, ...prevTrips.map((trip) => trip.id)) + 1;
+    setTrips((previousTrips) => {
+      const nextId =
+        Math.max(0, ...previousTrips.map((trip) => trip.id)) + 1;
 
-      return [...prevTrips, { ...newTrip, id: nextId }];
+      return [...previousTrips, { ...newTrip, id: nextId }];
     });
   };
 
-  const updateTripStatus = (id: number, status: TripStatus) => {
-    setTrips((prevTrips) =>
-      prevTrips.map((trip) => (trip.id === id ? { ...trip, status } : trip)),
+  const updateTrip = (id: number, updatedTrip: Omit<Trip, "id">) => {
+    setTrips((previousTrips) =>
+      previousTrips.map((trip) =>
+        trip.id === id ? { ...updatedTrip, id } : trip,
+      ),
     );
   };
 
-  return { trips, addTrip, updateTripStatus };
+  const updateTripStatus = (id: number, status: TripStatus) => {
+    setTrips((previousTrips) =>
+      previousTrips.map((trip) =>
+        trip.id === id ? { ...trip, status } : trip,
+      ),
+    );
+  };
+
+  return { trips, addTrip, updateTrip, updateTripStatus };
 };
