@@ -14,6 +14,11 @@ function App() {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [selectedSort, setSelectedSort] = useState<DestinationSort>("default");
 
+  const clearFilters = () => {
+    setSelectedFilter("all");
+    setSearchTerm("");
+  };
+
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -218,6 +223,7 @@ function App() {
             setSearchTerm={setSearchTerm}
             selectedSort={selectedSort}
             setSelectedSort={setSelectedSort}
+            onClearFilters={clearFilters}
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
