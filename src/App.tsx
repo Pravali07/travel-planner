@@ -3,13 +3,22 @@ import { AddNewDestinationButton } from "./components/AddDestinationButton";
 import { useDestinations } from "./hooks/useDestinations";
 import { DestinationFilters } from "./components/DestinationFilters";
 import type { DestinationFilter } from "./data/destinations";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function App() {
   const { destinations, addDestination, updateDestinationStatus } =
     useDestinations();
   const [selectedFilter, setSelectedFilter] =
     useState<DestinationFilter>("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
 
   const filteredDestinations = destinations.filter((destination) => {
     if (selectedFilter === "all") {
@@ -19,6 +28,17 @@ function App() {
       return destination.status === undefined || destination.status === "none";
     }
     return destination.status === selectedFilter;
+  });
+
+  const searchedDestinations = filteredDestinations.filter((destination) => {
+    return (
+      destination.title
+        .toLowerCase()
+        .includes(debouncedSearchTerm.toLowerCase()) ||
+      destination.country
+        .toLowerCase()
+        .includes(debouncedSearchTerm.toLowerCase())
+    );
   });
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
@@ -113,7 +133,7 @@ function App() {
                 </div>
                 <div className="mt-6 flex items-end gap-3">
                   <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-[#183f35]">
-                    {String(filteredDestinations.length).padStart(2, "0")}
+                    {String(searchedDestinations.length).padStart(2, "0")}
                   </span>
                   <span className="pb-1 text-sm leading-5 text-[#718075]">
                     places to
@@ -184,10 +204,12 @@ function App() {
             destinations={destinations}
             selectedFilter={selectedFilter}
             setSelectedFilter={setSelectedFilter}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredDestinations.map((destination, index) => (
+            {searchedDestinations.map((destination, index) => (
               <DestinationCard
                 key={destination.id}
                 destination={destination}

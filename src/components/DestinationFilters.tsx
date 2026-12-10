@@ -4,6 +4,8 @@ type DestinationFiltersProps = {
   destinations: Destination[];
   selectedFilter: DestinationFilter;
   setSelectedFilter: (filter: DestinationFilter) => void;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
 };
 
 const filterStyles: Record<
@@ -11,7 +13,8 @@ const filterStyles: Record<
   { active: string; activeCount: string }
 > = {
   all: {
-    active: "border-[#183f35] bg-[#183f35] text-white shadow-md shadow-[#183f35]/10",
+    active:
+      "border-[#183f35] bg-[#183f35] text-white shadow-md shadow-[#183f35]/10",
     activeCount: "bg-white/15 text-white",
   },
   wishlist: {
@@ -32,6 +35,8 @@ export const DestinationFilters = ({
   destinations,
   selectedFilter,
   setSelectedFilter,
+  searchTerm,
+  setSearchTerm,
 }: DestinationFiltersProps) => {
   const counts: Record<DestinationFilter, number> = {
     all: destinations.length,
@@ -69,7 +74,11 @@ export const DestinationFilters = ({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Destination status">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Destination status"
+      >
         {filters.map((filter) => {
           const isSelected = selectedFilter === filter.value;
 
@@ -104,6 +113,23 @@ export const DestinationFilters = ({
           );
         })}
       </div>
+      <div className="mt-3 h-px w-full bg-[#e8e8df]" />
+      <input
+        type="text"
+        placeholder="Search destinations..."
+        className="mt-3 w-full rounded-xl border border-[#e8e8df] bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-[#d5d9ce] focus:border-[#6d9881] focus:ring-4 focus:ring-[#dcebe1]"
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+      />
+      {searchTerm && (
+        <button
+          type="button"
+          onClick={() => setSearchTerm("")}
+          className="mt-2 text-xs font-semibold text-[#183f35] underline transition-all duration-200 hover:text-[#245a49]"
+        >
+          X
+        </button>
+      )}
     </section>
   );
 };
