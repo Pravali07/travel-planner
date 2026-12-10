@@ -34,26 +34,34 @@ function DestinationCard({
         <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/20 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur-md">
           {destination.country}
         </span>
-        <span
-          aria-hidden="true"
-          className="absolute top-4 right-16 grid h-9 w-9 translate-y-2 place-items-center rounded-full border border-white/35 bg-white/15 text-lg text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-          onClick={(e) => {
-            e.preventDefault();
-            updateDestinationStatus(destination.id, "wishlist");
-          }}
+        <button
+          type="button"
+          aria-label={`Mark ${destination.title} as want to visit`}
+          aria-pressed={destination.status === "wishlist"}
+          title="Want to visit"
+          onClick={() => updateDestinationStatus(destination.id, "wishlist")}
+          className={`absolute right-16 top-4 grid h-10 w-10 place-items-center rounded-full border text-xl backdrop-blur-md transition-all duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#183f35] ${
+            destination.status === "wishlist"
+              ? "border-[#f4c5d0] bg-[#fff0f3] text-[#c04f6a] shadow-lg shadow-rose-950/15"
+              : "border-white/70 bg-[#102c25]/35 text-white hover:bg-white/95 hover:text-[#c04f6a]"
+          }`}
         >
           ♡
-        </span>
-        <span
-          aria-hidden="true"
-          className="absolute top-4 right-4 grid h-9 w-9 translate-y-2 place-items-center rounded-full border border-white/35 bg-white/15 text-lg text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-          onClick={(e) => {
-            e.preventDefault();
-            updateDestinationStatus(destination.id, "visited");
-          }}
+        </button>
+        <button
+          type="button"
+          aria-label={`Mark ${destination.title} as visited`}
+          aria-pressed={destination.status === "visited"}
+          title="Visited"
+          onClick={() => updateDestinationStatus(destination.id, "visited")}
+          className={`absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border text-lg backdrop-blur-md transition-all duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#183f35] ${
+            destination.status === "visited"
+              ? "border-[#f0ddb4] bg-[#fff6e5] text-[#356448] shadow-lg shadow-amber-950/15"
+              : "border-white/70 bg-[#102c25]/35 text-white hover:bg-white/95 hover:text-[#356448]"
+          }`}
         >
           ✓
-        </span>
+        </button>
         <span
           aria-hidden="true"
           className="absolute bottom-4 right-4 grid h-9 w-9 translate-y-2 place-items-center rounded-full border border-white/35 bg-white/15 text-lg text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
@@ -67,8 +75,20 @@ function DestinationCard({
           <h3 className="truncate text-lg font-bold tracking-[-0.025em] text-slate-900 transition-colors duration-300 group-hover:text-[#28604e]">
             {destination.title}
           </h3>
-          <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.13em] text-slate-400">
-            A place to dream about
+          <p
+            className={`mt-1 text-[11px] font-semibold uppercase tracking-[0.13em] ${
+              destination.status === "visited"
+                ? "text-[#477657]"
+                : destination.status === "wishlist"
+                  ? "text-[#bd6378]"
+                  : "text-slate-400"
+            }`}
+          >
+            {destination.status === "visited"
+              ? "✓ Visited"
+              : destination.status === "wishlist"
+                ? "♡ Want to visit"
+                : "A place to dream about"}
           </p>
         </div>
         <span
@@ -78,7 +98,6 @@ function DestinationCard({
           ✳
         </span>
       </div>
-      <p>{destination.status !== "none" ? destination.status : " "}</p>
     </article>
   );
 }
