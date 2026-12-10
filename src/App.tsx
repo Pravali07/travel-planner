@@ -1,13 +1,150 @@
+import { destinations } from "./data/destinations";
 import DestinationCard from "./components/DestinationCard";
 
 function App() {
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-12">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="mb-8 text-3xl font-bold text-gray-900">
-          Explore destinations
-        </h1>
-        <DestinationCard />
+    <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
+        <header className="flex items-center justify-between">
+          <a href="#" className="group flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#183f35] text-xl text-[#f4d7a1] shadow-lg shadow-emerald-950/10 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
+              ✳
+            </span>
+            <span>
+              <span className="block text-lg font-extrabold tracking-[-0.04em] text-[#183f35]">
+                wanderlist
+              </span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.24em] text-slate-400">
+                Collect moments, not miles
+              </span>
+            </span>
+          </a>
+
+          <div className="hidden items-center gap-7 text-sm font-medium text-slate-500 md:flex">
+            <a href="#destinations" className="transition-colors hover:text-[#1d5948]">
+              Discover
+            </a>
+            <span className="cursor-default text-slate-300">Your bucket list</span>
+            <span className="rounded-full border border-[#e6e9e1] bg-white px-4 py-2 text-xs font-semibold text-[#315c4c] shadow-sm">
+              Your next chapter awaits
+            </span>
+          </div>
+
+          <a
+            href="#destinations"
+            className="rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-950/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg md:hidden"
+          >
+            Explore
+          </a>
+        </header>
+
+        <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-[#183f35] shadow-[0_24px_70px_rgba(24,63,53,0.16)]">
+          <img
+            src="/images/queenstown.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#102f29] via-[#183f35]/95 to-[#183f35]/55" />
+          <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#e9c78e]/15 blur-3xl" />
+          <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-teal-200/10 blur-3xl" />
+
+          <div className="relative grid gap-10 px-6 py-11 sm:px-10 sm:py-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:px-14 lg:py-16">
+            <div className="max-w-3xl animate-hero-in">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3d6a2] backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#f3d6a2] shadow-[0_0_12px_#f3d6a2]" />
+                A little space for big dreams
+              </span>
+              <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-white sm:text-5xl lg:text-7xl">
+                The world is yours
+                <span className="block font-serif font-normal italic tracking-[-0.04em] text-[#efcc91]">
+                  to wander.
+                </span>
+              </h1>
+              <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
+                Keep every someday somewhere. Discover places that move you,
+                dream up your next escape, and build a bucket list worth
+                looking back on.
+              </p>
+              <a
+                href="#destinations"
+                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#f1d39e] px-6 py-3.5 text-sm font-bold text-[#173d33] shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+              >
+                Explore destinations
+                <span aria-hidden="true" className="text-lg transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
+            </div>
+
+            <div className="animate-hero-in animation-delay-150 lg:justify-self-end">
+              <div className="w-full max-w-xs rounded-[1.5rem] border border-white/20 bg-white/[0.09] p-5 shadow-2xl shadow-black/10 backdrop-blur-md sm:p-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+                    Your inspiration board
+                  </span>
+                  <span className="text-[#f1d39e]">✦</span>
+                </div>
+                <div className="mt-6 flex items-end gap-3">
+                  <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-white">
+                    {String(destinations.length).padStart(2, "0")}
+                  </span>
+                  <span className="pb-1 text-sm leading-5 text-white/65">
+                    places to<br />fall in love with
+                  </span>
+                </div>
+                <div className="my-5 h-px bg-white/15" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-white/55">The adventure starts here</span>
+                  <span className="font-semibold text-[#f1d39e]">Let’s go ↗</span>
+                </div>
+                <div className="mt-5 flex -space-x-3">
+                  <img src="/images/paris.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
+                  <img src="/images/tokyo.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
+                  <img src="/images/maldives.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
+                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#21483d] bg-[#f1d39e] text-[10px] font-extrabold text-[#173d33]">
+                    +27
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="destinations" className="scroll-mt-8 pt-14 sm:pt-16">
+          <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="animate-fade-up">
+              <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#a17b43]">
+                Your next somewhere
+              </p>
+              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-[#183f35] sm:text-4xl">
+                Where to next?
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                A collection of places worth adding to your story.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
+              <span className="h-2 w-2 rounded-full bg-[#d8ac68]" />
+              {destinations.length} destinations to explore
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {destinations.map((destination, index) => (
+              <DestinationCard
+                key={destination.id}
+                destination={destination}
+                index={index}
+              />
+            ))}
+          </div>
+        </section>
+
+        <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">
+          <p className="text-sm font-bold tracking-tight text-[#183f35]">wanderlist <span className="font-normal text-slate-400">© 2026</span></p>
+          <p className="text-xs text-slate-400">For all the places you’ve been dreaming about.</p>
+        </footer>
       </div>
     </main>
   );
