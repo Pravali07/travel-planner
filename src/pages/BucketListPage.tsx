@@ -141,7 +141,7 @@ function BucketListPage() {
         </header>
 
         <section className="pt-8 sm:pt-10">
-          <div className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#dfe8dc] bg-[#eaf1e7] px-6 py-7 sm:px-9 sm:py-8">
+          <div className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#eadbc4] bg-[#f7efe3] px-6 py-7 sm:px-9 sm:py-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full bg-[#d5b77f]/20 blur-3xl"
@@ -153,7 +153,7 @@ function BucketListPage() {
 
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#c8d8c8] bg-white/65 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#52705b]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#e7d7bd] bg-white/75 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#52705b]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#a87943]" />
                   Your journey, your way
                 </span>
