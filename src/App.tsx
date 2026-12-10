@@ -4,6 +4,7 @@ import { useDestinations } from "./hooks/useDestinations";
 import { DestinationFilters } from "./components/DestinationFilters";
 import type { DestinationFilter, DestinationSort } from "./data/destinations";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 function App() {
   const { destinations, addDestination, updateDestinationStatus } =
@@ -80,9 +81,12 @@ function App() {
             >
               Discover
             </a>
-            <span className="cursor-default text-slate-300">
+            <Link
+              to="/bucket-list"
+              className="transition-colors hover:text-[#1d5948]"
+            >
               Your bucket list
-            </span>
+            </Link>
             <span className="rounded-full border border-[#e6e9e1] bg-white px-4 py-2 text-xs font-semibold text-[#315c4c] shadow-sm">
               Your next chapter awaits
             </span>
