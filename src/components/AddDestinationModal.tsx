@@ -95,8 +95,8 @@ function AddDestinationModal({
                 Add a destination
               </h2>
               <p className="mt-2 max-w-sm text-sm leading-6 text-[#587166]">
-                Every great journey starts somewhere. Save another place for
-                the story you have yet to tell.
+                Every great journey starts somewhere. Save another place for the
+                story you have yet to tell.
               </p>
             </div>
 
