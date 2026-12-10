@@ -136,27 +136,8 @@ function BucketListPage() {
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
-        <header className="flex items-center justify-between border-b border-[#e8ebe4] pb-5">
+        <header className="border-b border-[#e8ebe4] pb-5">
           <BrandLogo />
-
-          <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
-            <Link
-              to="/"
-              className="text-slate-500 transition-colors hover:text-[#1d5948]"
-            >
-              Discover
-            </Link>
-            <span aria-current="page" className="font-semibold text-[#183f35]">
-              Your bucket list
-            </span>
-          </nav>
-
-          <Link
-            to="/"
-            className="rounded-full border border-[#dce5dc] bg-white px-4 py-2.5 text-xs font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#f4f8f2]"
-          >
-            Explore places
-          </Link>
         </header>
 
         <section className="pt-8 sm:pt-10">
