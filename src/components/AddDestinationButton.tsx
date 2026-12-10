@@ -1,21 +1,31 @@
-import AddDestinationModal from "./AddDestinationModal";
 import { useState } from "react";
 import type { Destination } from "../data/destinations";
-type addNewDestinationProps = {
-  addDestination: (destination: Omit<Destination, "id">) => {};
+import AddDestinationModal from "./AddDestinationModal";
+
+type AddNewDestinationButtonProps = {
+  addDestination: (destination: Omit<Destination, "id">) => void;
 };
+
 export const AddNewDestinationButton = ({
   addDestination,
-}: addNewDestinationProps) => {
+}: AddNewDestinationButtonProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <>
       <button
-        className="rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-950/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isModalOpen}
         onClick={() => setIsModalOpen(true)}
+        className="group inline-flex items-center gap-2 rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-950/10 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg hover:shadow-emerald-950/15 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b779] focus-visible:ring-offset-2"
       >
-        + Add Destination
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-white/15 text-base leading-none transition-transform duration-300 group-hover:rotate-90 group-hover:bg-white/25">
+          +
+        </span>
+        <span>Add destination</span>
       </button>
+
       {isModalOpen && (
         <AddDestinationModal
           onClose={() => setIsModalOpen(false)}
