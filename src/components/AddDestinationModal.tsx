@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Destination } from "../data/destinations";
 
 type AddDestinationModalProps = {
@@ -14,6 +14,28 @@ function AddDestinationModal({
   const [title, setTitle] = useState("");
   const [country, setCountry] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+
+  useEffect(() => {
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalBodyPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    // Keep the page from shifting when its scrollbar disappears.
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.paddingRight = originalBodyPaddingRight;
+    };
+  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -35,7 +57,7 @@ function AddDestinationModal({
   };
 
   return (
-    <div className="modal-backdrop fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-md sm:p-6">
+    <div className="modal-backdrop fixed inset-0 z-50 grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/55 p-4 backdrop-blur-md sm:p-6">
       <button
         type="button"
         aria-label="Close add destination dialog"
@@ -47,32 +69,32 @@ function AddDestinationModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-destination-title"
-        className="modal-panel relative z-10 my-auto w-full max-w-xl overflow-hidden rounded-[1.75rem] border border-white/70 bg-white shadow-[0_30px_100px_rgba(7,25,20,0.32)]"
+        className="modal-panel relative z-10 my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-[1.75rem] border border-white/70 bg-white shadow-[0_30px_100px_rgba(7,25,20,0.32)] sm:max-h-[calc(100dvh-3rem)]"
       >
-        <div className="relative overflow-hidden bg-[#183f35] px-6 pb-7 pt-6 text-white sm:px-8 sm:pb-8 sm:pt-7">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#fbf6ec] via-[#f5ecd9] to-[#eadfc9] px-6 pb-7 pt-6 text-[#183f35] sm:px-8 sm:pb-8 sm:pt-7">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#e8c68e]/15 blur-3xl"
+            className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#d4ae70]/25 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-40 w-40 rounded-full bg-emerald-200/10 blur-2xl"
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-40 w-40 rounded-full bg-white/70 blur-2xl"
           />
 
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[#f1d39e] backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#f1d39e]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#b69a68]/30 bg-white/55 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[#8a6a39] backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#b58a4b]" />
                 Your next adventure
               </span>
 
               <h2
                 id="add-destination-title"
-                className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl"
+                className="mt-4 text-2xl font-semibold tracking-tight text-[#183f35] sm:text-3xl"
               >
                 Add a destination
               </h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-white/65">
+              <p className="mt-2 max-w-sm text-sm leading-6 text-[#587166]">
                 Every great journey starts somewhere. Save another place for
                 the story you have yet to tell.
               </p>
@@ -82,7 +104,7 @@ function AddDestinationModal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-white/75 transition-all duration-300 hover:rotate-90 hover:border-white/40 hover:bg-white/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f1d39e]"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#183f35]/15 bg-white/60 text-[#47665a] transition-all duration-300 hover:rotate-90 hover:border-[#183f35]/30 hover:bg-white hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b]"
             >
               <span aria-hidden="true" className="text-lg leading-none">
                 ×
@@ -91,7 +113,10 @@ function AddDestinationModal({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-6 sm:px-8 sm:py-8">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 px-6 py-6 sm:px-8 sm:py-8"
+        >
           <div className="space-y-1.5">
             <label
               htmlFor="destination-title"
