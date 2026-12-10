@@ -66,8 +66,15 @@ function BucketListPage() {
     setIsCollectionModalOpen(true);
   };
 
-  const renderTripSection = (title: string, description: string, items: Trip[]) => (
-    <section className="mt-10">
+  const renderTripSection = (title: string, description: string, items: Trip[]) => {
+    const isCompletedSection = title === "Completed trips";
+    const sectionTone = isCompletedSection
+      ? "border-[#dce8dc] bg-[#eef5ed]"
+      : "border-[#efe3cf] bg-[#fbf5e9]";
+    const dividerTone = isCompletedSection ? "bg-[#d9e5d8]" : "bg-[#eee2cd]";
+
+    return (
+    <section className={`mt-10 rounded-[1.75rem] border p-5 sm:p-7 ${sectionTone}`}>
       <div className="mb-5 flex flex-col gap-2 border-b border-[#e8ebe4] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -93,7 +100,7 @@ function BucketListPage() {
                 <span className="font-serif text-lg font-semibold text-[#a87943]">
                   {year}
                 </span>
-                <span className="h-px flex-1 bg-[#e8ebe4]" />
+                <span className={`h-px flex-1 ${dividerTone}`} />
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {yearTrips.map((trip) => (
@@ -123,7 +130,8 @@ function BucketListPage() {
         </div>
       )}
     </section>
-  );
+    );
+  };
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-slate-900">
