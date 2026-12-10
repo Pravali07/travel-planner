@@ -67,16 +67,21 @@ function BucketListPage() {
   };
 
   const renderTripSection = (title: string, description: string, items: Trip[]) => (
-    <section className="mt-12">
-      <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mt-10">
+      <div className="mb-5 flex flex-col gap-2 border-b border-[#e8ebe4] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
-            {title}
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
+              {title}
+            </h2>
+            <span className="rounded-full bg-[#edf3e9] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
+              {items.length}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-slate-400">{description}</p>
         </div>
-        <span className="text-xs font-semibold text-[#8a7659]">
-          {items.length} {items.length === 1 ? "trip" : "trips"}
+        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8a7659]">
+          {items.length === 1 ? "1 trip" : `${items.length} trips`}
         </span>
       </div>
 
@@ -146,46 +151,91 @@ function BucketListPage() {
           </Link>
         </header>
 
-        <section className="pt-10 sm:pt-14">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a17b43]">
-                Your journey, your way
-              </p>
-              <h1 className="font-serif text-3xl font-semibold tracking-[-0.055em] text-[#183f35] sm:text-4xl">
-                Your travel story
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                Past adventures, upcoming plans and little collections of
-                places you can't stop dreaming about.
-              </p>
-            </div>
+        <section className="pt-8 sm:pt-10">
+          <div className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#dfe8dc] bg-[#eaf1e7] px-6 py-7 sm:px-9 sm:py-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full bg-[#d5b77f]/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-48 w-48 rounded-full bg-white/60 blur-3xl"
+            />
 
-            <button
-              type="button"
-              onClick={openCreateTrip}
-              className="group inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#183f35] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#183f35]/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b779] focus-visible:ring-offset-2 sm:self-auto"
-            >
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-white/15 text-base leading-none transition-transform group-hover:rotate-90">
-                +
-              </span>
-              Create a trip
-            </button>
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#c8d8c8] bg-white/65 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#52705b]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#a87943]" />
+                  Your journey, your way
+                </span>
+                <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight tracking-[-0.055em] text-[#183f35] sm:text-4xl">
+                  Your travel story
+                </h1>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-[#61776a]">
+                  Past adventures, upcoming plans and little collections of
+                  places you can't stop dreaming about.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={openCreateTrip}
+                className="group inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#183f35] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#183f35]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b779] focus-visible:ring-offset-2 lg:self-center"
+              >
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-white/15 text-base leading-none transition-transform group-hover:rotate-90">
+                  +
+                </span>
+                Create a trip
+              </button>
+            </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#e8ebe4] py-4 text-xs">
-            <span className="font-semibold text-[#315c45]">
-              {completedTrips.length} completed
-            </span>
-            <span className="text-slate-400">
-              {upcomingTrips.length} upcoming
-            </span>
-            <span className="text-slate-400">
-              {favouriteDestinations.length} favourite places
-            </span>
-            <span className="text-slate-400">
-              {collections.length} {collections.length === 1 ? "collection" : "collections"}
-            </span>
+          <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {[
+              {
+                label: "Completed trips",
+                value: completedTrips.length,
+                icon: "✓",
+                tone: "bg-[#edf6ee] text-[#477657]",
+              },
+              {
+                label: "Upcoming trips",
+                value: upcomingTrips.length,
+                icon: "↗",
+                tone: "bg-[#fff6e8] text-[#98723b]",
+              },
+              {
+                label: "Favourite places",
+                value: favouriteDestinations.length,
+                icon: "♡",
+                tone: "bg-[#fff1f4] text-[#b84f68]",
+              },
+              {
+                label: "Collections",
+                value: collections.length,
+                icon: "▤",
+                tone: "bg-[#f1f3ed] text-[#52705b]",
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-[#e8ebe4] bg-white px-3.5 py-3.5 shadow-[0_3px_14px_rgba(15,23,42,0.025)] sm:px-4"
+              >
+                <span
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-base font-semibold ${stat.tone}`}
+                >
+                  {stat.icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-lg font-semibold leading-none tracking-tight text-[#183f35]">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1 truncate text-[10px] font-medium text-slate-400 sm:text-xs">
+                    {stat.label}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
