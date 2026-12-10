@@ -5,6 +5,7 @@ import { DestinationFilters } from "./components/DestinationFilters";
 import type { DestinationFilter, DestinationSort } from "./data/destinations";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import BrandLogo from "./components/BrandLogo";
 
 function App() {
   const { destinations, addDestination, updateDestinationStatus } =
@@ -60,19 +61,7 @@ function App() {
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
         <header className="flex items-center justify-between">
-          <a href="#" className="group flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e7dcc7] bg-[#f2eadb] text-xl text-[#916d39] shadow-sm transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
-              ✳
-            </span>
-            <span>
-              <span className="block text-lg font-extrabold tracking-[-0.04em] text-[#183f35]">
-                wanderlist
-              </span>
-              <span className="block text-[9px] font-bold uppercase tracking-[0.24em] text-slate-400">
-                Collect moments, not miles
-              </span>
-            </span>
-          </a>
+          <BrandLogo />
 
           <div className="hidden items-center gap-7 text-sm font-medium text-slate-500 md:flex">
             <a
