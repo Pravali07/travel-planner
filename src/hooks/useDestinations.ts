@@ -34,5 +34,16 @@ export const useDestinations = () => {
     });
   };
 
-  return { destinations, addDestination };
+  const updateDestinationStatus = (
+    id: number,
+    status: "visited" | "wishlist" | "none",
+  ) => {
+    setDestinations((prevDestinations) =>
+      prevDestinations.map((destination) =>
+        destination.id === id ? { ...destination, status } : destination,
+      ),
+    );
+  };
+
+  return { destinations, addDestination, updateDestinationStatus };
 };

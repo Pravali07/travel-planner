@@ -3,7 +3,8 @@ import { AddNewDestinationButton } from "./components/AddDestinationButton";
 import { useDestinations } from "./hooks/useDestinations";
 
 function App() {
-  const { destinations, addDestination } = useDestinations();
+  const { destinations, addDestination, updateDestinationStatus } =
+    useDestinations();
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
@@ -170,6 +171,9 @@ function App() {
                 key={destination.id}
                 destination={destination}
                 index={index}
+                updateDestinationStatus={(id, status) => {
+                  updateDestinationStatus(id, status);
+                }}
               />
             ))}
           </div>

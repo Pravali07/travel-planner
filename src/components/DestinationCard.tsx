@@ -3,9 +3,17 @@ import type { Destination } from "../data/destinations";
 type DestinationCardProps = {
   destination: Destination;
   index: number;
+  updateDestinationStatus: (
+    id: number,
+    status: "visited" | "wishlist" | "none",
+  ) => void;
 };
 
-function DestinationCard({ destination, index }: DestinationCardProps) {
+function DestinationCard({
+  destination,
+  index,
+  updateDestinationStatus,
+}: DestinationCardProps) {
   return (
     <article
       className="group animate-card-in overflow-hidden rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_5px_24px_rgba(15,23,42,0.045)] transition-all duration-500 ease-out hover:-translate-y-2 hover:border-[#cbd9ce] hover:shadow-[0_24px_48px_rgba(24,63,53,0.13)]"
@@ -25,6 +33,26 @@ function DestinationCard({ destination, index }: DestinationCardProps) {
         />
         <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/20 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur-md">
           {destination.country}
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute top-4 right-16 grid h-9 w-9 translate-y-2 place-items-center rounded-full border border-white/35 bg-white/15 text-lg text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+          onClick={(e) => {
+            e.preventDefault();
+            updateDestinationStatus(destination.id, "wishlist");
+          }}
+        >
+          ♡
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute top-4 right-4 grid h-9 w-9 translate-y-2 place-items-center rounded-full border border-white/35 bg-white/15 text-lg text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+          onClick={(e) => {
+            e.preventDefault();
+            updateDestinationStatus(destination.id, "visited");
+          }}
+        >
+          ✓
         </span>
         <span
           aria-hidden="true"
@@ -50,6 +78,7 @@ function DestinationCard({ destination, index }: DestinationCardProps) {
           ✳
         </span>
       </div>
+      <p>{destination.status !== "none" ? destination.status : " "}</p>
     </article>
   );
 }
