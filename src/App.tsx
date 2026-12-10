@@ -213,9 +213,11 @@ function App() {
                 A collection of places worth adding to your story.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-[#d8ac68]" />
-              {destinations.length} destinations to explore
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#eadfc9] bg-[#fbf5e9] px-3.5 py-2 text-xs font-semibold text-[#806338]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d8ac68]" />
+                {destinations.length} destinations
+              </span>
               <AddNewDestinationButton
                 addDestination={(destination) => {
                   addDestination(destination);
@@ -227,6 +229,7 @@ function App() {
 
           <DestinationFilters
             destinations={destinations}
+            resultCount={sortedDestinations.length}
             selectedFilter={selectedFilter}
             setSelectedFilter={setSelectedFilter}
             searchTerm={searchTerm}
