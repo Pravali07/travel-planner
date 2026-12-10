@@ -6,6 +6,7 @@ import type {
 
 type DestinationFiltersProps = {
   destinations: Destination[];
+  resultCount: number;
   selectedFilter: DestinationFilter;
   setSelectedFilter: (filter: DestinationFilter) => void;
   searchTerm: string;
@@ -40,6 +41,7 @@ const filterStyles: Record<
 
 export const DestinationFilters = ({
   destinations,
+  resultCount,
   selectedFilter,
   setSelectedFilter,
   searchTerm,
@@ -74,31 +76,11 @@ export const DestinationFilters = ({
   ];
 
   return (
-    <section aria-label="Filter destinations" className="mb-8 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9a8058]">
-            Browse your collection
-          </p>
-          {(selectedFilter !== "all" || searchTerm.trim() !== "") && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8d7043] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d6c5a5] hover:bg-[#faf6ed] hover:text-[#6f542f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b] focus-visible:ring-offset-2"
-            >
-              Clear all
-              <span aria-hidden="true" className="text-sm leading-none">
-                ×
-              </span>
-            </button>
-          )}
-        </div>
-        <p className="text-[11px] font-medium text-slate-400">
-          Showing {counts[selectedFilter]} of {counts.all} destinations
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <section
+      aria-label="Filter destinations"
+      className="mb-8 rounded-[1.5rem] border border-[#e8ebe4] bg-white/65 p-4 shadow-[0_4px_18px_rgba(24,63,53,0.035)] sm:p-5"
+    >
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div
           className="flex flex-wrap gap-2"
           role="group"
@@ -139,7 +121,7 @@ export const DestinationFilters = ({
           })}
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] lg:max-w-[34rem]">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] xl:max-w-[34rem]">
           <div className="relative min-w-0">
             <label htmlFor="destination-search" className="sr-only">
               Search destinations by city or country
@@ -238,7 +220,23 @@ export const DestinationFilters = ({
         </div>
       </div>
 
-      <div className="h-px w-full bg-gradient-to-r from-[#e5dfd1] via-[#e8e8df] to-transparent" />
+      {(selectedFilter !== "all" || searchTerm.trim() !== "") && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#eceee7] pt-3">
+          <p className="text-[11px] font-medium text-slate-400">
+            Showing {resultCount} of {destinations.length} destinations
+          </p>
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8d7043] shadow-sm transition-all duration-200 hover:border-[#d6c5a5] hover:bg-[#faf6ed] hover:text-[#6f542f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b] focus-visible:ring-offset-2"
+          >
+            Clear all
+            <span aria-hidden="true" className="text-sm leading-none">
+              ×
+            </span>
+          </button>
+        </div>
+      )}
     </section>
   );
 };
