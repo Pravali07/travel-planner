@@ -96,16 +96,16 @@ function App() {
           </a>
         </header>
 
-        <section className="relative mt-8 overflow-hidden rounded-[2rem] border border-[#e8dfcf] bg-[#f3eddf] shadow-[0_18px_55px_rgba(73,77,58,0.09)]">
+        <section className="relative mt-8 overflow-hidden rounded-[2rem] border border-[#dce8d9] bg-[#e8f0e7] shadow-[0_18px_55px_rgba(73,77,58,0.09)]">
           <img
             src="/images/queenstown.png"
             alt=""
             aria-hidden="true"
-            className="absolute inset-y-0 right-0 h-full w-full object-cover object-center opacity-25 sm:w-[68%] sm:opacity-35"
+            className="absolute inset-y-0 right-0 h-full w-full object-cover object-center opacity-20 sm:w-[68%] sm:opacity-30"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#f5f0e5] via-[#f5f0e5]/95 to-[#f5f0e5]/65" />
-          <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#d9b879]/20 blur-3xl" />
-          <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-white/55 blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#e8f0e7] via-[#e8f0e7]/95 to-[#e8f0e7]/65" />
+          <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#d9b879]/18 blur-3xl" />
+          <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-white/65 blur-3xl" />
 
           <div className="relative grid gap-10 px-6 py-11 sm:px-10 sm:py-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:px-14 lg:py-16">
             <div className="max-w-3xl animate-hero-in">
@@ -139,7 +139,7 @@ function App() {
             </div>
 
             <div className="animate-hero-in animation-delay-150 lg:justify-self-end">
-              <div className="w-full max-w-xs rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_18px_45px_rgba(72,75,58,0.13)] backdrop-blur-md sm:p-6">
+              <div className="w-full max-w-xs rounded-[1.5rem] border border-white/90 bg-white/80 p-5 shadow-[0_18px_45px_rgba(72,75,58,0.13)] backdrop-blur-md sm:p-6">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#788278]">
                     Your inspiration board
