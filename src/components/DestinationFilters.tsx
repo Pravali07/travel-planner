@@ -12,6 +12,7 @@ type DestinationFiltersProps = {
   setSearchTerm: (term: string) => void;
   selectedSort: DestinationSort;
   setSelectedSort: (sort: DestinationSort) => void;
+  onClearFilters: () => void;
 };
 
 const filterStyles: Record<
@@ -45,6 +46,7 @@ export const DestinationFilters = ({
   setSearchTerm,
   selectedSort,
   setSelectedSort,
+  onClearFilters,
 }: DestinationFiltersProps) => {
   const counts: Record<DestinationFilter, number> = {
     all: destinations.length,
@@ -74,9 +76,23 @@ export const DestinationFilters = ({
   return (
     <section aria-label="Filter destinations" className="mb-8 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9a8058]">
-          Browse your collection
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9a8058]">
+            Browse your collection
+          </p>
+          {(selectedFilter !== "all" || searchTerm.trim() !== "") && (
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8d7043] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d6c5a5] hover:bg-[#faf6ed] hover:text-[#6f542f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b] focus-visible:ring-offset-2"
+            >
+              Clear all
+              <span aria-hidden="true" className="text-sm leading-none">
+                ×
+              </span>
+            </button>
+          )}
+        </div>
         <p className="text-[11px] font-medium text-slate-400">
           Showing {counts[selectedFilter]} of {counts.all} destinations
         </p>
