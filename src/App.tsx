@@ -1,10 +1,25 @@
 import DestinationCard from "./components/DestinationCard";
 import { AddNewDestinationButton } from "./components/AddDestinationButton";
 import { useDestinations } from "./hooks/useDestinations";
+import { DestinationFilters } from "./components/DestinationFilters";
+import type { DestinationFilter } from "./data/destinations";
+import { useState } from "react";
 
 function App() {
   const { destinations, addDestination, updateDestinationStatus } =
     useDestinations();
+  const [selectedFilter, setSelectedFilter] =
+    useState<DestinationFilter>("all");
+
+  const filteredDestinations = destinations.filter((destination) => {
+    if (selectedFilter === "all") {
+      return true;
+    }
+    if (selectedFilter === "unmarked") {
+      return destination.status === undefined || destination.status === "none";
+    }
+    return destination.status === selectedFilter;
+  });
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
@@ -98,7 +113,7 @@ function App() {
                 </div>
                 <div className="mt-6 flex items-end gap-3">
                   <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-[#183f35]">
-                    {String(destinations.length).padStart(2, "0")}
+                    {String(filteredDestinations.length).padStart(2, "0")}
                   </span>
                   <span className="pb-1 text-sm leading-5 text-[#718075]">
                     places to
@@ -165,8 +180,13 @@ function App() {
             </div>
           </div>
 
+          <DestinationFilters
+            selectedFilter={selectedFilter}
+            setSelectedFilter={setSelectedFilter}
+          />
+
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {destinations.map((destination, index) => (
+            {filteredDestinations.map((destination, index) => (
               <DestinationCard
                 key={destination.id}
                 destination={destination}
