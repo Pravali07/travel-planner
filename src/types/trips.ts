@@ -5,5 +5,5 @@ export type Trip = {
   name: string;
   year: number;
   status: TripStatus;
-//   destinationIds: number[];
+  destinationIds: number[];
 };
