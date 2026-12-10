@@ -72,8 +72,28 @@ function App() {
             </a>
             <Link
               to="/bucket-list"
-              className="rounded-full border border-[#dce5dc] bg-[#edf3e9] px-4 py-2 font-semibold text-[#183f35] shadow-sm transition-all duration-200 hover:border-[#c6d8c8] hover:bg-[#e4eee2] hover:text-[#102f29]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#dce5dc] bg-[#edf3e9] px-4 py-2 font-semibold text-[#183f35] shadow-sm transition-all duration-200 hover:border-[#c6d8c8] hover:bg-[#e4eee2] hover:text-[#102f29]"
             >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-4 w-4"
+              >
+                <path
+                  d="M5 3.75h10a.75.75 0 0 1 .75.75v12l-5.75-3.25L4.25 16.5v-12A.75.75 0 0 1 5 3.75Z"
+                  stroke="currentColor"
+                  strokeWidth="1.45"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="m7.5 7.5 2.5 2.1 2.5-2.1"
+                  stroke="#A87943"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               Your bucket list
             </Link>
             <span className="rounded-full border border-[#e6e9e1] bg-white px-4 py-2 text-xs font-semibold text-[#315c4c] shadow-sm">
@@ -159,24 +179,23 @@ function App() {
                   </span>
                 </div>
                 <div className="mt-5 flex -space-x-3">
-                  <img
-                    src="/images/paris.png"
-                    alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
-                  />
-                  <img
-                    src="/images/tokyo.png"
-                    alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
-                  />
-                  <img
-                    src="/images/maldives.png"
-                    alt=""
-                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
-                  />
-                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#21483d] bg-[#f1d39e] text-[10px] font-extrabold text-[#173d33]">
-                    +27
-                  </span>
+                  {destinations.slice(0, 3).map((destination) => (
+                    <img
+                      key={destination.id}
+                      src={destination.imageUrl}
+                      alt={destination.title}
+                      title={destination.title}
+                      className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                    />
+                  ))}
+                  {destinations.length > 3 && (
+                    <span
+                      className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#21483d] bg-[#f1d39e] text-[10px] font-extrabold text-[#173d33]"
+                      title={`${destinations.length - 3} more destinations`}
+                    >
+                      +{destinations.length - 3}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
