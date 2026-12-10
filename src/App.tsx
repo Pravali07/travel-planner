@@ -181,6 +181,7 @@ function App() {
           </div>
 
           <DestinationFilters
+            destinations={destinations}
             selectedFilter={selectedFilter}
             setSelectedFilter={setSelectedFilter}
           />
