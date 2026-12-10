@@ -96,9 +96,7 @@ function App() {
               </svg>
               Your bucket list
             </Link>
-            <span className="rounded-full border border-[#e6e9e1] bg-white px-4 py-2 text-xs font-semibold text-[#315c4c] shadow-sm">
-              Your next chapter awaits
-            </span>
+
           </div>
 
           <a
