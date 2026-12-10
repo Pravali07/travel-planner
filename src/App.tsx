@@ -72,7 +72,7 @@ function App() {
             </a>
             <Link
               to="/bucket-list"
-              className="transition-colors hover:text-[#1d5948]"
+              className="rounded-full border border-[#dce5dc] bg-[#edf3e9] px-4 py-2 font-semibold text-[#183f35] shadow-sm transition-all duration-200 hover:border-[#c6d8c8] hover:bg-[#e4eee2] hover:text-[#102f29]"
             >
               Your bucket list
             </Link>
