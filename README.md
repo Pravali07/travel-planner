@@ -1,31 +1,51 @@
-# Travel Planner
+# Wanderlist
 
-A travel planning application built with **React, TypeScript, Vite, and Tailwind CSS**.
+A personal travel bucket list and trip planner built with **React, TypeScript, Vite, and Tailwind CSS**. Save places you'd love to visit, keep track of the ones you've explored, and organise destinations into trips and collections.
 
-This project is being developed as a hands-on React and TypeScript learning project, with the goal of growing it into a polished portfolio application. It will evolve from a destination discovery UI into a place to explore destinations and plan trips.
+## Live Demo
 
-## Current Features
+**Explore Wanderlist:** [https://wanderlist-tan.vercel.app/](https://wanderlist-tan.vercel.app/)
 
-- Responsive destination grid
-- Reusable `DestinationCard` component
-- Destination details passed through typed React props
-- Tailwind CSS styling with responsive layouts and hover states
-- Local destination images served from the `public/images` directory
+## Features
 
-The current version displays three sample destinations: Paris, Tokyo, and New York.
+### Discover destinations
+- Browse a curated destination collection with destination cards and images.
+- Add your own destinations.
+- Search by city or country.
+- Filter destinations by **All**, **Want to visit**, **Visited**, or **Unmarked**.
+- Sort destinations alphabetically.
+
+### Organise your trips
+- Create trips and assign them a year.
+- Add multiple destinations to a trip.
+- Add a new destination while creating or editing a trip.
+- Edit trip details and update trip status between planned and completed.
+- Browse completed and upcoming trips grouped by year.
+- Open an individual trip to view its destinations.
+
+### Create favourite collections
+- Create named collections for favourite destinations.
+- Add destinations you've marked as favourites to a collection.
+- Edit and delete collections.
+
+### Keep your data
+- Destination status, trips, and favourite collections are saved in the browser using `localStorage`.
+- Data currently stays in the browser where it was created; account-based cloud sync is not implemented yet.
 
 ## Tech Stack
 
-- **React 19** – UI components
+- **React 19** – Component-based UI
 - **TypeScript** – Static typing
 - **Vite** – Development server and build tooling
-- **Tailwind CSS v4** – Utility-first styling
+- **Tailwind CSS v4** – Styling
+- **React Router v7** – Client-side routing
+- **Axios** – HTTP requests
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (LTS recommended)
+- Node.js
 - npm
 
 ### Installation
@@ -49,7 +69,33 @@ Start the development server:
 npm run dev
 ```
 
-Vite will print the local URL in the terminal (typically `http://localhost:5173`).
+Vite will print the local development URL in the terminal (typically `http://localhost:5173`).
+
+### Build for production
+
+```bash
+npm run build
+```
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+Run a TypeScript check:
+
+```bash
+npx tsc --noEmit
+```
+
+## Application Routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Discover and manage destinations |
+| `/bucket-list` | View trips and favourite collections |
+| `/trips/:tripId` | View an individual trip |
 
 ## Project Structure
 
@@ -58,38 +104,30 @@ travel-planner/
 ├── public/
 │   └── images/
 ├── src/
-│   ├── components/
-│   │   └── DestinationCard.tsx
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css
+│   ├── components/   # Reusable UI components and modals
+│   ├── data/         # Destination data and types
+│   ├── hooks/        # Destination, trip, and collection hooks
+│   ├── pages/        # Bucket list and trip details pages
+│   ├── types/        # Trip and collection types
+│   ├── App.tsx       # Destination discovery page
+│   ├── index.css
+│   └── main.tsx      # App entry point and routes
 ├── index.html
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts
 ```
 
-## Roadmap
+## What's Next
 
-Planned areas of development include:
+Planned enhancements include:
 
-- Load destination data from an API
-- Add destination search and filtering
-- Add trip creation and itinerary planning
-- Save favourite destinations and persist user selections
-- Add routing and individual destination pages
-- Add loading, empty, and error states
-- Add tests and production-ready project workflows
-
-The roadmap will be implemented incrementally; features listed here are planned, not part of the current version yet.
-
-## Development
-
-Run the TypeScript compiler in check-only mode:
-
-```bash
-npx tsc --noEmit
-```
+- AI-powered destination assistant
+- Destination prioritisation and drag-and-drop ordering
+- Day-by-day itinerary builder with PDF export
+- AI destination comparison
+- Backend, user authentication, and cloud sync
+- Subscription and payment features
 
 ## License
 
