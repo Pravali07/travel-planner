@@ -1,7 +1,9 @@
-import { destinations } from "./data/destinations";
 import DestinationCard from "./components/DestinationCard";
+import { AddNewDestinationButton } from "./components/AddDestinationButton";
+import { useDestinations } from "./hooks/useDestinations";
 
 function App() {
+  const { destinations, addDestination } = useDestinations();
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
@@ -21,10 +23,15 @@ function App() {
           </a>
 
           <div className="hidden items-center gap-7 text-sm font-medium text-slate-500 md:flex">
-            <a href="#destinations" className="transition-colors hover:text-[#1d5948]">
+            <a
+              href="#destinations"
+              className="transition-colors hover:text-[#1d5948]"
+            >
               Discover
             </a>
-            <span className="cursor-default text-slate-300">Your bucket list</span>
+            <span className="cursor-default text-slate-300">
+              Your bucket list
+            </span>
             <span className="rounded-full border border-[#e6e9e1] bg-white px-4 py-2 text-xs font-semibold text-[#315c4c] shadow-sm">
               Your next chapter awaits
             </span>
@@ -63,15 +70,18 @@ function App() {
               </h1>
               <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
                 Keep every someday somewhere. Discover places that move you,
-                dream up your next escape, and build a bucket list worth
-                looking back on.
+                dream up your next escape, and build a bucket list worth looking
+                back on.
               </p>
               <a
                 href="#destinations"
                 className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#f1d39e] px-6 py-3.5 text-sm font-bold text-[#173d33] shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
               >
                 Explore destinations
-                <span aria-hidden="true" className="text-lg transition-transform duration-300 group-hover:translate-x-1">
+                <span
+                  aria-hidden="true"
+                  className="text-lg transition-transform duration-300 group-hover:translate-x-1"
+                >
                   →
                 </span>
               </a>
@@ -90,18 +100,36 @@ function App() {
                     {String(destinations.length).padStart(2, "0")}
                   </span>
                   <span className="pb-1 text-sm leading-5 text-white/65">
-                    places to<br />fall in love with
+                    places to
+                    <br />
+                    fall in love with
                   </span>
                 </div>
                 <div className="my-5 h-px bg-white/15" />
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/55">The adventure starts here</span>
-                  <span className="font-semibold text-[#f1d39e]">Let’s go ↗</span>
+                  <span className="text-white/55">
+                    The adventure starts here
+                  </span>
+                  <span className="font-semibold text-[#f1d39e]">
+                    Let’s go ↗
+                  </span>
                 </div>
                 <div className="mt-5 flex -space-x-3">
-                  <img src="/images/paris.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
-                  <img src="/images/tokyo.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
-                  <img src="/images/maldives.png" alt="" className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover" />
+                  <img
+                    src="/images/paris.png"
+                    alt=""
+                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                  />
+                  <img
+                    src="/images/tokyo.png"
+                    alt=""
+                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                  />
+                  <img
+                    src="/images/maldives.png"
+                    alt=""
+                    className="h-10 w-10 rounded-full border-2 border-[#21483d] object-cover"
+                  />
                   <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#21483d] bg-[#f1d39e] text-[10px] font-extrabold text-[#173d33]">
                     +27
                   </span>
@@ -127,6 +155,12 @@ function App() {
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
               <span className="h-2 w-2 rounded-full bg-[#d8ac68]" />
               {destinations.length} destinations to explore
+              <AddNewDestinationButton
+                addDestination={(destination) => {
+                  addDestination(destination);
+                  return {};
+                }}
+              />
             </div>
           </div>
 
@@ -142,8 +176,13 @@ function App() {
         </section>
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-sm font-bold tracking-tight text-[#183f35]">wanderlist <span className="font-normal text-slate-400">© 2026</span></p>
-          <p className="text-xs text-slate-400">For all the places you’ve been dreaming about.</p>
+          <p className="text-sm font-bold tracking-tight text-[#183f35]">
+            wanderlist{" "}
+            <span className="font-normal text-slate-400">© 2026</span>
+          </p>
+          <p className="text-xs text-slate-400">
+            For all the places you’ve been dreaming about.
+          </p>
         </footer>
       </div>
     </main>
