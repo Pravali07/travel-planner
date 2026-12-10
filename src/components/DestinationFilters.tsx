@@ -64,8 +64,8 @@ export const DestinationFilters = ({
   ];
 
   return (
-    <section aria-label="Filter destinations" className="mb-8">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <section aria-label="Filter destinations" className="mb-8 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9a8058]">
           Browse your collection
         </p>
@@ -74,62 +74,99 @@ export const DestinationFilters = ({
         </p>
       </div>
 
-      <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label="Destination status"
-      >
-        {filters.map((filter) => {
-          const isSelected = selectedFilter === filter.value;
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Destination status"
+        >
+          {filters.map((filter) => {
+            const isSelected = selectedFilter === filter.value;
 
-          return (
-            <button
-              key={filter.value}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => setSelectedFilter(filter.value)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b] focus-visible:ring-offset-2 ${
-                isSelected
-                  ? filterStyles[filter.value].active
-                  : "border-[#e8e8df] bg-white text-slate-500 shadow-sm hover:-translate-y-0.5 hover:border-[#d5d9ce] hover:bg-[#fcfcf9] hover:text-[#315c4c]"
-              }`}
-            >
-              {filter.icon && (
-                <span aria-hidden="true" className="text-sm leading-none">
-                  {filter.icon}
-                </span>
-              )}
-              <span>{filter.label}</span>
-              <span
-                className={`min-w-6 rounded-full px-2 py-0.5 text-[10px] tabular-nums ${
+            return (
+              <button
+                key={filter.value}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedFilter(filter.value)}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b58a4b] focus-visible:ring-offset-2 ${
                   isSelected
-                    ? filterStyles[filter.value].activeCount
-                    : "bg-[#f2f3ef] text-slate-500"
+                    ? filterStyles[filter.value].active
+                    : "border-[#e8e8df] bg-white text-slate-500 shadow-sm hover:-translate-y-0.5 hover:border-[#d5d9ce] hover:bg-[#fcfcf9] hover:text-[#315c4c]"
                 }`}
               >
-                {counts[filter.value]}
+                {filter.icon && (
+                  <span aria-hidden="true" className="text-sm leading-none">
+                    {filter.icon}
+                  </span>
+                )}
+                <span>{filter.label}</span>
+                <span
+                  className={`min-w-6 rounded-full px-2 py-0.5 text-[10px] tabular-nums ${
+                    isSelected
+                      ? filterStyles[filter.value].activeCount
+                      : "bg-[#f2f3ef] text-slate-500"
+                  }`}
+                >
+                  {counts[filter.value]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full lg:max-w-sm">
+          <label htmlFor="destination-search" className="sr-only">
+            Search destinations by city or country
+          </label>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#9a9f94]"
+          >
+            <circle
+              cx="10.8"
+              cy="10.8"
+              r="6.8"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="m16 16 4.2 4.2"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <input
+            id="destination-search"
+            type="text"
+            placeholder="Search by city or country..."
+            autoComplete="off"
+            className="h-11 w-full rounded-full border border-[#e7e7de] bg-white/90 pl-11 pr-11 text-sm text-[#263d33] shadow-sm shadow-slate-900/[0.025] outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-[#d5d9ce] hover:bg-white focus:border-[#91aa96] focus:bg-white focus:ring-4 focus:ring-[#dcebe1]/80"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+
+          {searchTerm && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition-all duration-200 hover:bg-[#f2f3ef] hover:text-[#315c4c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96]"
+            >
+              <span aria-hidden="true" className="text-lg leading-none">
+                ×
               </span>
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
-      <div className="mt-3 h-px w-full bg-[#e8e8df]" />
-      <input
-        type="text"
-        placeholder="Search destinations..."
-        className="mt-3 w-full rounded-xl border border-[#e8e8df] bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-[#d5d9ce] focus:border-[#6d9881] focus:ring-4 focus:ring-[#dcebe1]"
-        value={searchTerm}
-        onChange={(event) => setSearchTerm(event.target.value)}
-      />
-      {searchTerm && (
-        <button
-          type="button"
-          onClick={() => setSearchTerm("")}
-          className="mt-2 text-xs font-semibold text-[#183f35] underline transition-all duration-200 hover:text-[#245a49]"
-        >
-          X
-        </button>
-      )}
+
+      <div className="h-px w-full bg-gradient-to-r from-[#e5dfd1] via-[#e8e8df] to-transparent" />
     </section>
   );
 };
