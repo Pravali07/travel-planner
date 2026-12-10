@@ -2,7 +2,7 @@ import DestinationCard from "./components/DestinationCard";
 import { AddNewDestinationButton } from "./components/AddDestinationButton";
 import { useDestinations } from "./hooks/useDestinations";
 import { DestinationFilters } from "./components/DestinationFilters";
-import type { DestinationFilter } from "./data/destinations";
+import type { DestinationFilter, DestinationSort } from "./data/destinations";
 import { useState, useEffect } from "react";
 
 function App() {
@@ -12,6 +12,7 @@ function App() {
     useState<DestinationFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [selectedSort, setSelectedSort] = useState<DestinationSort>("default");
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -39,6 +40,15 @@ function App() {
         .toLowerCase()
         .includes(debouncedSearchTerm.toLowerCase())
     );
+  });
+
+  const sortedDestinations = [...searchedDestinations].sort((a, b) => {
+    if (selectedSort === "az") {
+      return a.title.localeCompare(b.title);
+    } else if (selectedSort === "za") {
+      return b.title.localeCompare(a.title);
+    }
+    return 0; // Default order (no sorting)
   });
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
@@ -133,7 +143,7 @@ function App() {
                 </div>
                 <div className="mt-6 flex items-end gap-3">
                   <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-[#183f35]">
-                    {String(searchedDestinations.length).padStart(2, "0")}
+                    {String(sortedDestinations.length).padStart(2, "0")}
                   </span>
                   <span className="pb-1 text-sm leading-5 text-[#718075]">
                     places to
@@ -206,10 +216,12 @@ function App() {
             setSelectedFilter={setSelectedFilter}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
+            selectedSort={selectedSort}
+            setSelectedSort={setSelectedSort}
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {searchedDestinations.map((destination, index) => (
+            {sortedDestinations.map((destination, index) => (
               <DestinationCard
                 key={destination.id}
                 destination={destination}

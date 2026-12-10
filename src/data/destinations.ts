@@ -6,6 +6,8 @@ export type Destination = {
   status?: "visited" | "wishlist" | "none";
 };
 
+export type DestinationSort = "default" | "az" | "za";
+
 export type DestinationFilter = "all" | "wishlist" | "visited" | "unmarked";
 
 export const destinations: Destination[] = [

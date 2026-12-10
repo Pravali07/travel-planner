@@ -1,4 +1,8 @@
-import type { Destination, DestinationFilter } from "../data/destinations";
+import type {
+  Destination,
+  DestinationFilter,
+  DestinationSort,
+} from "../data/destinations";
 
 type DestinationFiltersProps = {
   destinations: Destination[];
@@ -6,6 +10,8 @@ type DestinationFiltersProps = {
   setSelectedFilter: (filter: DestinationFilter) => void;
   searchTerm: string;
   setSearchTerm: (term: string) => void;
+  selectedSort: DestinationSort;
+  setSelectedSort: (sort: DestinationSort) => void;
 };
 
 const filterStyles: Record<
@@ -37,6 +43,8 @@ export const DestinationFilters = ({
   setSelectedFilter,
   searchTerm,
   setSearchTerm,
+  selectedSort,
+  setSelectedSort,
 }: DestinationFiltersProps) => {
   const counts: Record<DestinationFilter, number> = {
     all: destinations.length,
@@ -163,6 +171,26 @@ export const DestinationFilters = ({
               </span>
             </button>
           )}
+          <div className="relative w-full sm:w-48">
+            <select
+              value={selectedSort}
+              onChange={(event) =>
+                setSelectedSort(event.target.value as DestinationSort)
+              }
+              className="w-full appearance-none rounded-full border border-[#e7e7de] bg-white px-4 py-3 pr-10 text-sm text-[#315c4c] shadow-sm outline-none transition-all hover:border-[#d5d9ce] focus:border-[#91aa96] focus:ring-4 focus:ring-[#dcebe1]/80"
+            >
+              <option value="default">Default order</option>
+              <option value="az">Name: A to Z</option>
+              <option value="za">Name: Z to A</option>
+            </select>
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+            >
+              ⌄
+            </span>
+          </div>
         </div>
       </div>
 
