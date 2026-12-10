@@ -1,65 +1,125 @@
+import type { Destination } from "../data/destinations";
 import type { Trip } from "../types/trips";
 
 type TripCardProps = {
   trip: Trip;
+  destinations: Destination[];
+  onEdit: () => void;
 };
 
-function TripCard({ trip }: TripCardProps) {
+function TripCard({ trip, destinations, onEdit }: TripCardProps) {
+  const tripDestinations = destinations.filter((destination) =>
+    trip.destinationIds.includes(destination.id),
+  );
+  const coverDestination = tripDestinations[0];
   const isCompleted = trip.status === "completed";
+  const visibleDestinations = tripDestinations.slice(0, 3);
+  const remainingCount = tripDestinations.length - visibleDestinations.length;
 
   return (
-    <article className="group relative isolate overflow-hidden rounded-[1.5rem] border border-[#e6e9e1] bg-white p-5 shadow-[0_5px_24px_rgba(15,23,42,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_20px_42px_rgba(24,63,53,0.11)] sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-[#f1e5cf]/65 blur-2xl transition-colors duration-300 group-hover:bg-[#e6efdf]"
-      />
+    <article className="group overflow-hidden rounded-[1.4rem] border border-[#e6e9e1] bg-white shadow-[0_4px_20px_rgba(15,23,42,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.10)]">
+      <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[#e8eee5] via-[#f3ead9] to-[#dce8dd]">
+        {coverDestination ? (
+          <img
+            src={coverDestination.imageUrl}
+            alt={coverDestination.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center">
+            <span className="font-serif text-5xl italic text-[#a87943]/70">
+              wander
+            </span>
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#102c25]/60 via-transparent to-black/10" />
 
-      <div className="flex items-start justify-between gap-4">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#f7f4ec] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#92713e]">
-          <span aria-hidden="true" className="text-xs">✳</span>
-          Travel collection
+        <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-white/90 px-3 py-1.5 font-serif text-sm font-semibold text-[#183f35] shadow-sm backdrop-blur">
+          {trip.year}
         </span>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${
-            isCompleted
-              ? "border border-[#d5e5d7] bg-[#eff7ef] text-[#477657]"
-              : "border border-[#f0dfbd] bg-[#fff7e8] text-[#98723b]"
-          }`}
+          className={
+            "absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold shadow-sm backdrop-blur " +
+            (isCompleted
+              ? "border-[#d5e5d7] bg-[#eff7ef]/95 text-[#477657]"
+              : "border-[#f0dfbd] bg-[#fff7e8]/95 text-[#98723b]")
+          }
         >
           <span
             aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full ${
-              isCompleted ? "bg-[#5e936c]" : "bg-[#c3954d]"
-            }`}
+            className={
+              "h-1.5 w-1.5 rounded-full " +
+              (isCompleted ? "bg-[#5e936c]" : "bg-[#c3954d]")
+            }
           />
-          {isCompleted ? "Completed" : "Planned"}
+          {isCompleted ? "Completed" : "Upcoming"}
         </span>
+
+        {coverDestination && (
+          <p className="absolute bottom-4 left-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85">
+            {coverDestination.country}
+          </p>
+        )}
       </div>
 
-      <div className="mt-7">
-        <p className="font-serif text-4xl font-normal tracking-[-0.04em] text-[#a87943]">
-          {trip.year}
-        </p>
-        <h3 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-[#183f35] transition-colors group-hover:text-[#28604e]">
-          {trip.name}
-        </h3>
-      </div>
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-xl font-semibold tracking-[-0.04em] text-[#183f35]">
+              {trip.name}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              {tripDestinations.length}{" "}
+              {tripDestinations.length === 1 ? "destination" : "destinations"}
+            </p>
+          </div>
 
-      <div className="my-5 h-px bg-[#edf0e9]" />
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={"Edit " + trip.name}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#dce5dc] bg-[#f7faf6] px-3 py-2 text-xs font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#eff6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              className="h-3.5 w-3.5"
+            >
+              <path
+                d="m12.9 3.8 3.3 3.3M4 16l3.2-.7L16 6.5a1.9 1.9 0 0 0-2.7-2.7l-8.8 8.8L4 16Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Edit
+          </button>
+        </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs leading-5 text-slate-500">
-          {isCompleted
-            ? "A chapter in your travel story."
-            : "A new adventure to look forward to."}
-        </p>
-        <span
-          aria-hidden="true"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f0f4ef] text-sm text-[#28604e] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#183f35] group-hover:text-[#f1d39e]"
-        >
-          ✳
-        </span>
+        <div className="mt-4 flex min-h-7 flex-wrap items-center gap-1.5">
+          {visibleDestinations.map((destination) => (
+            <span
+              key={destination.id}
+              className="rounded-full bg-[#f5f6f2] px-2.5 py-1 text-[10px] font-medium text-slate-600"
+            >
+              {destination.title}
+            </span>
+          ))}
+          {remainingCount > 0 && (
+            <span className="rounded-full bg-[#f7f4ec] px-2.5 py-1 text-[10px] font-semibold text-[#92713e]">
+              +{remainingCount} more
+            </span>
+          )}
+          {tripDestinations.length === 0 && (
+            <span className="text-[11px] italic text-slate-400">
+              No destinations added yet
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );
