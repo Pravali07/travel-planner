@@ -6,4 +6,5 @@ export type Trip = {
   year: number;
   status: TripStatus;
   destinationIds: number[];
+  itineraryText?: string;
 };
