@@ -28,6 +28,9 @@ function TripDetailsPage() {
   const mainPhotoLabel = photos[0]
     ? "A trip moment"
     : tripDestinations[0]?.title ?? "Trip snapshots";
+  const collageDestinations = photos.length > 0
+    ? tripDestinations.slice(0, 4)
+    : tripDestinations.slice(1, 5);
   const collagePositions = [
     "-left-1 top-1 -rotate-6",
     "right-0 top-0 rotate-6",
@@ -167,7 +170,7 @@ function TripDetailsPage() {
             </div>
 
             <div className="relative mx-auto h-[260px] w-full max-w-[390px] sm:h-[285px]">
-              {tripDestinations.slice(0, 4).map((destination, index) => (
+              {collageDestinations.map((destination, index) => (
                 <figure
                   key={destination.id}
                   className={`absolute z-10 w-[76px] rounded-md bg-[#fffdf6] p-1.5 pb-2 shadow-[0_8px_18px_rgba(0,0,0,0.24)] transition-transform duration-500 hover:z-30 hover:scale-110 sm:w-[88px] ${collagePositions[index]}`}
