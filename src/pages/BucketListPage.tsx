@@ -102,7 +102,8 @@ function BucketListPage() {
         </div>
 
         {items.length > 0 ? (
-          <div className="space-y-7">
+          <>
+            <div className="space-y-7">
             {groupTripsByYear(visibleTrips).map(([year, yearTrips]) => (
               <div key={year}>
                 <div className="mb-3 flex items-center gap-3">
@@ -136,7 +137,8 @@ function BucketListPage() {
                 <span aria-hidden="true">{isExpanded ? "↑" : "↓"}</span>
               </button>
             </div>
-          )}
+            )}
+          </>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#dce3d9] bg-white/70 px-5 py-8 text-center">
             <p className="text-sm font-medium text-[#315c45]">
