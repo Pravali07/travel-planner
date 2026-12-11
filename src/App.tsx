@@ -19,6 +19,10 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [selectedSort, setSelectedSort] = useState<DestinationSort>("default");
+  const [destinationToDelete, setDestinationToDelete] = useState<{
+    id: number;
+    title: string;
+  } | null>(null);
 
   const clearFilters = () => {
     setSelectedFilter("all");
@@ -26,13 +30,14 @@ function App() {
   };
 
   const handleDeleteDestination = (id: number, title: string) => {
-    const confirmed = window.confirm(
-      `Delete ${title} from your destination list?`,
-    );
+    setDestinationToDelete({ id, title });
+  };
 
-    if (confirmed) {
-      removeDestination(id);
-    }
+  const confirmDeleteDestination = () => {
+    if (!destinationToDelete) return;
+
+    removeDestination(destinationToDelete.id);
+    setDestinationToDelete(null);
   };
 
   useEffect(() => {
@@ -41,6 +46,30 @@ function App() {
     }, 300);
     return () => clearTimeout(handler);
   }, [searchTerm]);
+
+  useEffect(() => {
+    if (!destinationToDelete) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDestinationToDelete(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [destinationToDelete]);
 
   const filteredDestinations = destinations.filter((destination) => {
     if (selectedFilter === "all") {
@@ -278,6 +307,108 @@ function App() {
             For all the places you’ve been dreaming about.
           </p>
         </footer>
+
+        {destinationToDelete && (
+          <div className="modal-backdrop fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#102c25]/55 p-4 backdrop-blur-md sm:p-6">
+            <button
+              type="button"
+              aria-label="Cancel destination deletion"
+              onClick={() => setDestinationToDelete(null)}
+              className="absolute inset-0 h-full w-full cursor-default"
+            />
+
+            <section
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-destination-title"
+              aria-describedby="delete-destination-description"
+              className="modal-panel relative z-10 w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/80 bg-white shadow-[0_30px_100px_rgba(7,25,20,0.32)]"
+            >
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f4] via-[#fff2ee] to-[#f8e8e2] px-6 pb-6 pt-7 sm:px-8">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#e9b7ad]/25 blur-3xl"
+                />
+                <div className="relative flex items-start justify-between gap-4">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl border border-[#f0d0ca] bg-white/80 text-[#bd6570] shadow-sm">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="h-6 w-6"
+                    >
+                      <path
+                        d="M4.5 7h15M9 7V4.8h6V7m3 0-.8 12H6.8L6 7m3.5 4v4.5m5-4.5v4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDestinationToDelete(null)}
+                    aria-label="Close dialog"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e8d7d1] bg-white/70 text-[#8f7771] transition hover:rotate-90 hover:bg-white hover:text-[#654d48] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bd6570]"
+                  >
+                    <span aria-hidden="true" className="text-xl leading-none">×</span>
+                  </button>
+                </div>
+
+                <div className="relative mt-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b47770]">
+                    Remove destination
+                  </p>
+                  <h2
+                    id="delete-destination-title"
+                    className="mt-2 font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]"
+                  >
+                    Delete {destinationToDelete.title}?
+                  </h2>
+                  <p
+                    id="delete-destination-description"
+                    className="mt-2 text-sm leading-6 text-[#786d68]"
+                  >
+                    This will remove it from your destination list. It may also
+                    disappear from trips and collections that include this place.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse gap-2.5 px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
+                <button
+                  type="button"
+                  onClick={() => setDestinationToDelete(null)}
+                  className="rounded-full border border-[#e5e8e1] bg-white px-5 py-3 text-sm font-semibold text-[#52645a] transition-all duration-200 hover:border-[#cbd9ce] hover:bg-[#f7f9f5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96]"
+                >
+                  Keep destination
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmDeleteDestination}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#b84f68] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#b84f68]/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#a9435c] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98b9b] focus-visible:ring-offset-2"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="h-4 w-4"
+                  >
+                    <path
+                      d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5.5 6m3 2.5v4.5m3-4.5v4.5"
+                      stroke="currentColor"
+                      strokeWidth="1.45"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Delete destination
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );
