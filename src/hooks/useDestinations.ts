@@ -45,5 +45,16 @@ export const useDestinations = () => {
     );
   };
 
-  return { destinations, addDestination, updateDestinationStatus };
+  const removeDestination = (id: number) => {
+    setDestinations((previousDestinations) =>
+      previousDestinations.filter((destination) => destination.id !== id),
+    );
+  };
+
+  return {
+    destinations,
+    addDestination,
+    updateDestinationStatus,
+    removeDestination,
+  };
 };
