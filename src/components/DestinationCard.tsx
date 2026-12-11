@@ -37,7 +37,22 @@ function DestinationCard({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102c25]/65 via-[#102c25]/0 to-[#102c25]/15"
         />
 
-        <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-[#102c25]/35 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur-md">
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#102c25]/55 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white shadow-sm backdrop-blur-sm">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="h-3 w-3 text-[#f1d39e]"
+          >
+            <path
+              d="M13 6.7c0 3.5-5 7-5 7s-5-3.5-5-7a5 5 0 1 1 10 0Z"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="8" cy="6.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
           {destination.country}
         </span>
 
@@ -91,10 +106,10 @@ function DestinationCard({
               isVisited ? "none" : "visited",
             )
           }
-          className={`absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold shadow-sm backdrop-blur-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#183f35] ${
+          className={`absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#183f35] ${
             isVisited
-              ? "border-[#d5e5d7] bg-[#eff7ef]/95 text-[#477657]"
-              : "border-white/40 bg-[#102c25]/45 text-white hover:bg-white/95 hover:text-[#315c45]"
+              ? "border-[#d5e5d7] bg-[#edf6ee] text-[#3f704d] hover:bg-white"
+              : "border-white/80 bg-[#fffdf8] text-[#315c45] hover:border-white hover:bg-white"
           }`}
         >
           {isVisited ? (
@@ -116,7 +131,24 @@ function DestinationCard({
               Visited
             </>
           ) : (
-            "Mark as visited"
+            <>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-3.5 w-3.5 text-[#a87943]"
+              >
+                <circle cx="10" cy="10" r="7.2" stroke="currentColor" strokeWidth="1.4" />
+                <path
+                  d="m6.5 10.2 2.3 2.2 4.7-4.6"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Mark visited
+            </>
           )}
         </button>
       </div>
