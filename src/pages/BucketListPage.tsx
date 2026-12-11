@@ -6,7 +6,7 @@ import { AddTripModal } from "../components/AddTripModal";
 import { FavouriteCollectionModal } from "../components/FavouriteCollectionModal";
 import FavouriteCollectionCard from "../components/FavouriteCollectionCard";
 import TripCard from "../components/TripCard";
-import { useFavouriteCollections } from "../hooks/useFavouriteCollections";
+import { useFavouriteCollectionsContext } from "../context/FavouriteCollectionContext";
 import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
 
@@ -25,14 +25,20 @@ function groupTripsByYear(trips: Trip[]) {
 function BucketListPage() {
   const { destinations, addDestination } = useDestinationContext();
   const { trips, addTrip, updateTrip } = useTripsContext();
-  const { collections, addCollection, updateCollection, deleteCollection } =
-    useFavouriteCollections();
+  const {
+    collections,
+    addCollection,
+    updateCollection,
+    deleteCollection,
+  } = useFavouriteCollectionsContext();
 
   const [isTripModalOpen, setIsTripModalOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
   const [editingCollection, setEditingCollection] =
     useState<FavouriteCollection | null>(null);
+  const [showAllCompletedTrips, setShowAllCompletedTrips] = useState(false);
+  const [showAllUpcomingTrips, setShowAllUpcomingTrips] = useState(false);
 
   const completedTrips = trips.filter((trip) => trip.status === "completed");
   const upcomingTrips = trips.filter((trip) => trip.status === "planned");
@@ -64,7 +70,10 @@ function BucketListPage() {
     title: string,
     description: string,
     items: Trip[],
+    isExpanded: boolean,
+    onToggleExpanded: () => void,
   ) => {
+    const visibleTrips = isExpanded ? items : items.slice(0, 3);
     const isCompletedSection = title === "Completed trips";
     const sectionTone = isCompletedSection
       ? "border-[#dce8dc] bg-[#eef5ed]"
@@ -94,7 +103,7 @@ function BucketListPage() {
 
         {items.length > 0 ? (
           <div className="space-y-7">
-            {groupTripsByYear(items).map(([year, yearTrips]) => (
+            {groupTripsByYear(visibleTrips).map(([year, yearTrips]) => (
               <div key={year}>
                 <div className="mb-3 flex items-center gap-3">
                   <span className="font-serif text-lg font-semibold text-[#a87943]">
@@ -102,7 +111,7 @@ function BucketListPage() {
                   </span>
                   <span className={`h-px flex-1 ${dividerTone}`} />
                 </div>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
                   {yearTrips.map((trip) => (
                     <TripCard
                       key={trip.id}
@@ -115,6 +124,19 @@ function BucketListPage() {
               </div>
             ))}
           </div>
+          {items.length > 3 && (
+            <div className="mt-4 flex justify-center border-t border-black/5 pt-4">
+              <button
+                type="button"
+                onClick={onToggleExpanded}
+                aria-expanded={isExpanded}
+                className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-2 text-xs font-semibold text-[#52705b] shadow-sm transition hover:border-[#cbd9ce] hover:bg-white hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
+              >
+                {isExpanded ? "Show fewer trips" : `Show all ${items.length} trips`}
+                <span aria-hidden="true">{isExpanded ? "↑" : "↓"}</span>
+              </button>
+            </div>
+          )}
         ) : (
           <div className="rounded-2xl border border-dashed border-[#dce3d9] bg-white/70 px-5 py-8 text-center">
             <p className="text-sm font-medium text-[#315c45]">
@@ -232,12 +254,16 @@ function BucketListPage() {
           "Completed trips",
           "The places that have become part of your story.",
           completedTrips,
+          showAllCompletedTrips,
+          () => setShowAllCompletedTrips((expanded) => !expanded),
         )}
 
         {renderTripSection(
           "Upcoming trips",
           "The adventures you have something to look forward to.",
           upcomingTrips,
+          showAllUpcomingTrips,
+          () => setShowAllUpcomingTrips((expanded) => !expanded),
         )}
 
         <section className="mt-14">
