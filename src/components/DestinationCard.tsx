@@ -21,7 +21,7 @@ function DestinationCard({
 
   return (
     <article
-      className="group animate-card-in overflow-hidden rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_5px_24px_rgba(15,23,42,0.045)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-[#cbd9ce] hover:shadow-[0_20px_42px_rgba(24,63,53,0.11)]"
+      className="group animate-card-in overflow-hidden rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_5px_24px_rgba(15,23,42,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.10)]"
       style={{ animationDelay: `${Math.min(index, 10) * 55}ms` }}
     >
       <div className="relative h-48 overflow-hidden bg-[#e8ede8] sm:h-52">
@@ -99,8 +99,19 @@ function DestinationCard({
         >
           {isVisited ? (
             <>
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
-                <path d="m4.5 10.2 3.5 3.4 7.5-7.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-3.5 w-3.5"
+              >
+                <path
+                  d="m4.5 10.2 3.5 3.4 7.5-7.3"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               Visited
             </>
@@ -110,48 +121,42 @@ function DestinationCard({
         </button>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+      <div className="flex min-h-[88px] items-center justify-between gap-3 px-4 py-4 sm:px-5">
         <div className="min-w-0">
           <h3 className="truncate text-lg font-bold tracking-[-0.025em] text-slate-900 transition-colors duration-300 group-hover:text-[#28604e]">
             {destination.title}
           </h3>
-          <p className="mt-1 text-[11px] font-medium text-slate-400">
+          <p className="mt-1 truncate text-[11px] font-medium text-slate-400">
             {isVisited
               ? "A memory made"
               : isWishlisted
                 ? "Saved to your wishlist"
-                : "Ready for your next adventure"}
+                : "A place to dream about"}
           </p>
         </div>
 
-        <details className="relative shrink-0">
-          <summary
-            aria-label={`More options for ${destination.title}`}
-            title="More options"
-            className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full border border-[#e8ebe4] bg-white text-[#718078] transition hover:border-[#d8c8b2] hover:bg-[#fbf7ef] hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] [&::-webkit-details-marker]:hidden"
+        <button
+          type="button"
+          aria-label={`Delete ${destination.title}`}
+          title="Delete destination"
+          onClick={onDelete}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200/80 bg-white text-slate-400 transition-all duration-200 hover:border-[#f0cbd3] hover:bg-[#fff3f5] hover:text-[#b84f68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c56b80] focus-visible:ring-offset-2"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="h-4 w-4"
           >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-              <circle cx="4" cy="10" r="1.35"/>
-              <circle cx="10" cy="10" r="1.35"/>
-              <circle cx="16" cy="10" r="1.35"/>
-            </svg>
-          </summary>
-          <div className="absolute bottom-11 right-0 z-20 min-w-40 rounded-xl border border-[#e8ebe4] bg-white p-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.14)]">
-            <button
-              type="button"
-              onClick={(event) => {
-                event.currentTarget.closest("details")?.removeAttribute("open");
-                onDelete();
-              }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[#b84f68] transition hover:bg-[#fff1f4]"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                <path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5.5 6m3 2.5v4.5m3-4.5v4.5" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              Delete destination
-            </button>
-          </div>
-        </details>
+            <path
+              d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5.5 6m3 2.5v4.5m3-4.5v4.5"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </article>
   );
