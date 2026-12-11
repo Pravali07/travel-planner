@@ -7,12 +7,14 @@ type DestinationCardProps = {
     id: number,
     status: "visited" | "wishlist" | "none",
   ) => void;
+  onDelete: () => void;
 };
 
 function DestinationCard({
   destination,
   index,
   updateDestinationStatus,
+  onDelete,
 }: DestinationCardProps) {
   return (
     <article
@@ -125,12 +127,28 @@ function DestinationCard({
             </span>
           )}
         </div>
-        <span
-          aria-hidden="true"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f0f4ef] text-sm text-[#28604e] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#183f35] group-hover:text-[#f1d39e]"
+        <button
+          type="button"
+          aria-label={`Delete ${destination.title}`}
+          title="Delete destination"
+          onClick={onDelete}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#f3d5dc] bg-[#fff4f5] text-[#b84f68] transition-colors duration-200 hover:border-[#e9bdc8] hover:bg-[#ffe8ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c56b80] focus-visible:ring-offset-2"
         >
-          ✳
-        </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="h-4 w-4"
+          >
+            <path
+              d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </article>
   );
