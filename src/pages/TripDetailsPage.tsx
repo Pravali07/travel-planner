@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
 import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
+import { parseItineraryText } from "../utils/itineraryParser";
 
 type PhotoPreview = {
   file: File;
@@ -11,9 +12,11 @@ type PhotoPreview = {
 
 function TripDetailsPage() {
   const { tripId } = useParams();
-  const { trips } = useTripsContext();
+  const { trips, updateTrip } = useTripsContext();
   const { destinations } = useDestinationContext();
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
+  const [itineraryDraft, setItineraryDraft] = useState("");
+  const [isEditingItinerary, setIsEditingItinerary] = useState(false);
   const photosRef = useRef<PhotoPreview[]>([]);
 
   const parsedTripId = Number(tripId);
@@ -79,6 +82,42 @@ function TripDetailsPage() {
       photosRef.current = [];
     };
   }, []);
+
+
+  useEffect(() => {
+    setItineraryDraft(trip?.itineraryText ?? "");
+    setIsEditingItinerary(false);
+  }, [trip?.id, trip?.itineraryText]);
+
+  const parsedItinerary = useMemo(
+    () => parseItineraryText(trip?.itineraryText ?? ""),
+    [trip?.itineraryText],
+  );
+
+  const itineraryActivityCount = parsedItinerary.reduce(
+    (total, day) => total + day.activities.length,
+    0,
+  );
+
+  const handleSaveItinerary = () => {
+    if (!trip || !itineraryDraft.trim()) return;
+
+    const itineraryText = itineraryDraft.trim();
+
+    updateTrip(trip.id, {
+      name: trip.name,
+      year: trip.year,
+      status: trip.status,
+      destinationIds: trip.destinationIds,
+      itineraryText,
+    });
+    setIsEditingItinerary(false);
+  };
+
+  const handleCancelItineraryEdit = () => {
+    setItineraryDraft(trip?.itineraryText ?? "");
+    setIsEditingItinerary(false);
+  };
 
   if (!trip) {
     return (
@@ -237,6 +276,171 @@ function TripDetailsPage() {
               )}
             </div>
           </div>
+        </section>
+
+        <section className="mt-8 overflow-hidden rounded-[1.6rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
+          <div className="flex flex-col gap-3 border-b border-[#edf0e9] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
+                {isCompleted ? "The story, day by day" : "Make the most of every day"}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
+                  Your itinerary
+                </h2>
+                {parsedItinerary.length > 0 && (
+                  <span className="rounded-full bg-[#edf5eb] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
+                    {parsedItinerary.length} {parsedItinerary.length === 1 ? "day" : "days"}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                {isCompleted
+                  ? "A little timeline of everything you did."
+                  : "Your plans, organised into a day-by-day timeline."}
+              </p>
+            </div>
+
+            {!isEditingItinerary && parsedItinerary.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsEditingItinerary(true)}
+                className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-[#d5e2d5] bg-[#f7faf5] px-4 py-2.5 text-xs font-semibold text-[#43674e] transition hover:border-[#a9c2ad] hover:bg-[#eff6ed] sm:self-center"
+              >
+                <span aria-hidden="true">✎</span>
+                Edit itinerary
+              </button>
+            )}
+          </div>
+
+          {isEditingItinerary ? (
+            <div className="p-5 sm:p-6">
+              <label
+                htmlFor="trip-itinerary"
+                className="mb-2 block text-xs font-bold text-[#315c45]"
+              >
+                Paste your itinerary
+              </label>
+              <textarea
+                id="trip-itinerary"
+                value={itineraryDraft}
+                onChange={(event) => setItineraryDraft(event.target.value)}
+                placeholder={`Day 1 - Hanoi
+9:00 AM - Explore the Old Quarter
+12:30 PM - Try local food for lunch
+3:00 PM - Visit Hoan Kiem Lake
+
+Day 2 - Ninh Binh
+8:00 AM - Travel to Ninh Binh
+10:00 AM - Boat ride through Trang An
+7:00 PM - Dinner and relax`}
+                rows={11}
+                className="w-full resize-y rounded-2xl border border-[#dce5dc] bg-[#fbfcf9] px-4 py-3.5 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#8eae96] focus:bg-white focus:ring-4 focus:ring-[#e7f0e5]"
+              />
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[11px] leading-5 text-slate-400">
+                  Use headings like “Day 1 - Hanoi” and put each activity on a new line.
+                  We'll organise the text into a timeline automatically.
+                </p>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCancelItineraryEdit}
+                    className="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveItinerary}
+                    disabled={!itineraryDraft.trim()}
+                    className="rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#245a49] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Save itinerary
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : parsedItinerary.length > 0 ? (
+            <div className="space-y-4 p-5 sm:p-6">
+              <div className="mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8b9a8e]">
+                <span>{itineraryActivityCount} plans and activities</span>
+                <span className="h-1 w-1 rounded-full bg-[#bdcbbd]" />
+                <span>{isCompleted ? "Memory lane" : "Your travel plan"}</span>
+              </div>
+
+              {parsedItinerary.map((day, dayIndex) => (
+                <article
+                  key={day.id}
+                  className="animate-fade-up overflow-hidden rounded-[1.25rem] border border-[#e8ede5] bg-[#fcfdfb]"
+                  style={{ animationDelay: `${dayIndex * 90}ms` }}
+                >
+                  <div className="flex items-center gap-3 border-b border-[#edf1eb] bg-gradient-to-r from-[#f2f7f0] to-[#fbfaf5] px-4 py-3.5 sm:px-5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white font-serif text-sm font-semibold text-[#52705b] shadow-sm">
+                      {dayIndex + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#a17b43]">
+                        {day.label}
+                      </p>
+                      <h3 className="mt-0.5 truncate font-serif text-lg font-semibold tracking-[-0.025em] text-[#183f35]">
+                        {day.title}
+                      </h3>
+                    </div>
+                    <span className="ml-auto shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-[#718578]">
+                      {day.activities.length} {day.activities.length === 1 ? "activity" : "activities"}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1 px-3 py-3 sm:px-5 sm:py-4">
+                    {day.activities.map((activity, activityIndex) => (
+                      <div
+                        key={`${day.id}-activity-${activityIndex}`}
+                        className="animate-fade-up flex items-start gap-3 rounded-xl px-2 py-3 transition-colors duration-200 hover:bg-[#f4f7f2] sm:gap-4"
+                        style={{ animationDelay: `${dayIndex * 90 + activityIndex * 55}ms` }}
+                      >
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8ede5] bg-white text-lg shadow-[0_2px_8px_rgba(24,63,53,0.04)]">
+                          {activity.icon}
+                        </span>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          {activity.time && (
+                            <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.13em] text-[#a17b43]">
+                              {activity.time}
+                            </p>
+                          )}
+                          <p className="text-sm leading-5 text-[#40594a]">
+                            {activity.title}
+                          </p>
+                        </div>
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8d6c7]" />
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center px-5 py-10 text-center sm:py-12">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#f1f6ef] text-2xl">
+                🗺️
+              </span>
+              <h3 className="mt-4 font-serif text-xl font-semibold text-[#183f35]">
+                Your itinerary starts here
+              </h3>
+              <p className="mt-1 max-w-md text-xs leading-5 text-slate-400">
+                Paste your day-wise plan and we'll turn it into a lovely timeline
+                with activity icons.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsEditingItinerary(true)}
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#245a49]"
+              >
+                <span aria-hidden="true">+</span>
+                Paste itinerary
+              </button>
+            </div>
+          )}
         </section>
 
         {isCompleted && (
