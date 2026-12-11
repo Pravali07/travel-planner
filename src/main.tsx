@@ -15,11 +15,11 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
       <TripProvider>
         <FavouriteCollectionProvider>
           <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<App />} />
-            <Route path="/bucket-list" element={<BucketListPage />} />
-            <Route path="/trips/:tripId" element={<TripDetailsPage />} />
-          </Routes>
+            <Routes>
+              <Route path="/" element={<App />} />
+              <Route path="/bucket-list" element={<BucketListPage />} />
+              <Route path="/trips/:tripId" element={<TripDetailsPage />} />
+            </Routes>
           </BrowserRouter>
         </FavouriteCollectionProvider>
       </TripProvider>
