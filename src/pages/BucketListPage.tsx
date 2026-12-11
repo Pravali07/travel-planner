@@ -6,9 +6,9 @@ import { AddTripModal } from "../components/AddTripModal";
 import { FavouriteCollectionModal } from "../components/FavouriteCollectionModal";
 import FavouriteCollectionCard from "../components/FavouriteCollectionCard";
 import TripCard from "../components/TripCard";
-import { useTrips } from "../hooks/useTrips";
 import { useFavouriteCollections } from "../hooks/useFavouriteCollections";
 import { useDestinationContext } from "../context/DestinationContext";
+import { useTripsContext } from "../context/TripContext";
 
 function groupTripsByYear(trips: Trip[]) {
   const groupedTrips = trips.reduce<Record<number, Trip[]>>((groups, trip) => {
@@ -24,7 +24,7 @@ function groupTripsByYear(trips: Trip[]) {
 
 function BucketListPage() {
   const { destinations, addDestination } = useDestinationContext();
-  const { trips, addTrip, updateTrip } = useTrips();
+  const { trips, addTrip, updateTrip } = useTripsContext();
   const { collections, addCollection, updateCollection, deleteCollection } =
     useFavouriteCollections();
 
