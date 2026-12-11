@@ -8,8 +8,12 @@ import BrandLogo from "./components/BrandLogo";
 import { useDestinationContext } from "./context/DestinationContext";
 
 function App() {
-  const { destinations, addDestination, updateDestinationStatus } =
-    useDestinationContext();
+  const {
+    destinations,
+    addDestination,
+    updateDestinationStatus,
+    removeDestination,
+  } = useDestinationContext();
   const [selectedFilter, setSelectedFilter] =
     useState<DestinationFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -19,6 +23,16 @@ function App() {
   const clearFilters = () => {
     setSelectedFilter("all");
     setSearchTerm("");
+  };
+
+  const handleDeleteDestination = (id: number, title: string) => {
+    const confirmed = window.confirm(
+      `Delete ${title} from your destination list?`,
+    );
+
+    if (confirmed) {
+      removeDestination(id);
+    }
   };
 
   useEffect(() => {
@@ -247,6 +261,9 @@ function App() {
                 updateDestinationStatus={(id, status) => {
                   updateDestinationStatus(id, status);
                 }}
+                onDelete={() =>
+                  handleDeleteDestination(destination.id, destination.title)
+                }
               />
             ))}
           </div>
