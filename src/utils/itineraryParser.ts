@@ -81,7 +81,11 @@ function getActivityIcon(text: string): string {
     return "🍜";
   }
 
-  if (/train|metro|subway|bus|taxi|cab|ferry|transfer|drive|ride|station/.test(activity)) {
+  if (/theme park|universal studios|roller coaster|ride/.test(activity)) {
+    return "🎢";
+  }
+
+  if (/train|metro|subway|bus|taxi|cab|ferry|transfer|drive|station/.test(activity)) {
     return "🚆";
   }
 
@@ -91,6 +95,10 @@ function getActivityIcon(text: string): string {
 
   if (/shop|mall|market|souvenir|shopping|uniqlo|muji|daiso|don quijote/.test(activity)) {
     return "🛍️";
+  }
+
+  if (/temple|shrine|museum|castle|palace|church|monument|pagoda|jingu|sens[oō]-ji|sightseeing|viewpoint|garden|historic/.test(activity)) {
+    return "🏯";
   }
 
   if (/hike|trek|walk|cycle|bicycle|bike|climb/.test(activity)) {
@@ -105,9 +113,7 @@ function getActivityIcon(text: string): string {
     return "🦌";
   }
 
-  if (/theme park|universal studios|roller coaster|ride/.test(activity)) {
-    return "🎢";
-  }
+
 
   if (/teamlab|art exhibition|digital art/.test(activity)) {
     return "🎨";
@@ -117,9 +123,7 @@ function getActivityIcon(text: string): string {
     return "🌃";
   }
 
-  if (/temple|shrine|museum|castle|palace|church|monument|pagoda|jingu|sens[oō]-ji|sightseeing|viewpoint|garden|historic/.test(activity)) {
-    return "🏯";
-  }
+
 
   if (/park|village|explore|visit|photograph|photo|shots/.test(activity)) {
     return "📸";
