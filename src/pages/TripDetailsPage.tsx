@@ -93,63 +93,74 @@ function TripDetailsPage() {
             to="/bucket-list"
             className="rounded-full border border-[#dce5dc] bg-white px-4 py-2.5 text-xs font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#f4f8f2]"
           >
-            ← Travel story
+            ← All trips
           </Link>
         </header>
 
-        <Link
-          to="/bucket-list"
-          className="mt-7 inline-flex items-center gap-2 text-xs font-semibold text-[#668071] transition hover:text-[#183f35]"
-        >
-          <span aria-hidden="true">←</span>
-          Back to your trips
-        </Link>
-
-        <section className="relative isolate mt-5 overflow-hidden rounded-[1.75rem] border border-[#e6e8dd] bg-gradient-to-br from-[#fffdf8] via-[#f7f5ec] to-[#edf3e9] px-5 py-6 shadow-[0_8px_30px_rgba(24,63,53,0.045)] sm:px-7 sm:py-8">
+        <section className="relative isolate mt-7 overflow-hidden rounded-[2rem] border border-[#315b4b] bg-gradient-to-br from-[#183f35] via-[#194538] to-[#102e27] px-6 py-7 shadow-[0_18px_42px_rgba(16,46,39,0.18)] sm:px-9 sm:py-9 lg:px-10 lg:py-10">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-[#d9c49b]/20 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-32 -z-0 h-80 w-80 rounded-full border border-white/[0.08]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 h-56 w-56 rounded-full bg-[#cbdcc9]/35 blur-3xl"
+            className="pointer-events-none absolute -right-5 -top-16 -z-0 h-56 w-56 rounded-full border border-white/[0.07]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 left-1/3 -z-0 h-72 w-72 rounded-full bg-[#a87943]/10 blur-3xl"
           />
 
-          <div className="relative">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-[#e5dcc9] bg-white/80 px-3 py-1.5 font-serif text-sm font-semibold text-[#183f35]">
-                {trip.year}
-              </span>
-              <span
-                className={
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold " +
-                  (isCompleted
-                    ? "border-[#d5e5d7] bg-[#eff7ef] text-[#477657]"
-                    : "border-[#f0dfbd] bg-[#fff7e8] text-[#98723b]")
-                }
-              >
+          <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_190px] lg:items-end">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-white/20 bg-white/[0.08] px-3 py-1.5 font-serif text-sm font-semibold text-[#f6e8c9]">
+                  {trip.year}
+                </span>
                 <span
-                  aria-hidden="true"
                   className={
-                    "h-1.5 w-1.5 rounded-full " +
-                    (isCompleted ? "bg-[#5e936c]" : "bg-[#c3954d]")
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold " +
+                    (isCompleted
+                      ? "border-[#d4e7d6] bg-[#e8f2e8] text-[#315d3c]"
+                      : "border-[#ead6b4] bg-[#fbf0dc] text-[#805e2d]")
                   }
-                />
-                {isCompleted ? "Completed trip" : "Upcoming trip"}
-              </span>
+                >
+                  <span
+                    aria-hidden="true"
+                    className={
+                      "h-1.5 w-1.5 rounded-full " +
+                      (isCompleted ? "bg-[#5e936c]" : "bg-[#c3954d]")
+                    }
+                  />
+                  {isCompleted ? "Completed trip" : "Upcoming trip"}
+                </span>
+              </div>
+
+              <p className="mt-6 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#d5b77f]">
+                {isCompleted ? "Your travel journal" : "A new chapter awaits"}
+              </p>
+              <h1 className="mt-2 break-words font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#fffdf6] sm:text-5xl lg:text-[3.5rem]">
+                {trip.name}
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-[#d1ddd5]">
+                {isCompleted
+                  ? "The places, little moments and memories that made this journey yours."
+                  : "A space for the plans, places and moments waiting to happen."}
+              </p>
             </div>
 
-            <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
-              {isCompleted ? "A chapter in your travel story" : "The next adventure"}
-            </p>
-            <h1 className="mt-2 break-words font-serif text-3xl font-semibold leading-tight tracking-[-0.055em] text-[#183f35] sm:text-4xl lg:text-5xl">
-              {trip.name}
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#718078]">
-              {isCompleted
-                ? "Keep the moments and memories from this journey together."
-                : "Your next adventure is taking shape."}
-            </p>
+            <div className="hidden rounded-2xl border border-white/[0.14] bg-white/[0.055] p-5 text-right backdrop-blur-sm lg:block">
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d5b77f]">
+                Wanderlist
+              </p>
+              <div className="my-4 ml-auto h-px w-10 bg-[#d5b77f]/70" />
+              <p className="font-serif text-xl italic text-[#fffdf6]">
+                {isCompleted ? "A story to keep." : "A story to write."}
+              </p>
+              <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.16em] text-[#aebfb4]">
+                {isCompleted ? "Travel memories" : "Travel plans"}
+              </p>
+            </div>
           </div>
         </section>
 
