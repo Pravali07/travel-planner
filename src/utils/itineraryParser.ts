@@ -160,7 +160,7 @@ function parseActivity(line: string): ItineraryActivity | null {
   );
 
   const generalPrefix = cleanedLine.match(
-    /^([A-Za-z][A-Za-z0-9 /()~,&.-]{0,32})\s*:\s+(.+)$/,
+    /^([A-Za-z][A-Za-z0-9 /()~,&.-]{0,48})\s*:\s+(.+)$/,
   );
 
   if (clockPrefix) {
