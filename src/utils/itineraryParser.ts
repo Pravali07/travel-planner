@@ -81,7 +81,7 @@ function getActivityIcon(text: string): string {
     return "🍜";
   }
 
-  if (/theme park|universal studios|roller coaster|ride/.test(activity)) {
+  if (/theme park|universal studios|roller coaster/.test(activity)) {
     return "🎢";
   }
 
