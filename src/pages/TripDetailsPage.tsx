@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
+import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
 
 type PhotoPreview = {
@@ -11,12 +12,28 @@ type PhotoPreview = {
 function TripDetailsPage() {
   const { tripId } = useParams();
   const { trips } = useTripsContext();
+  const { destinations } = useDestinationContext();
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const photosRef = useRef<PhotoPreview[]>([]);
 
   const parsedTripId = Number(tripId);
   const trip = trips.find((item) => item.id === parsedTripId);
   const isCompleted = trip?.status === "completed";
+  const tripDestinations = trip
+    ? destinations.filter((destination) =>
+        trip.destinationIds.includes(destination.id),
+      )
+    : [];
+  const mainTripPhoto = photos[0]?.previewUrl ?? tripDestinations[0]?.imageUrl;
+  const mainPhotoLabel = photos[0]
+    ? "A trip moment"
+    : tripDestinations[0]?.title ?? "Trip snapshots";
+  const collagePositions = [
+    "-left-1 top-1 -rotate-6",
+    "right-0 top-0 rotate-6",
+    "bottom-1 left-2 rotate-4",
+    "bottom-0 right-0 -rotate-6",
+  ];
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files ?? []);
@@ -111,8 +128,8 @@ function TripDetailsPage() {
             className="pointer-events-none absolute -bottom-32 left-1/3 -z-0 h-72 w-72 rounded-full bg-[#a87943]/10 blur-3xl"
           />
 
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_190px] lg:items-end">
-            <div className="min-w-0">
+          <div className="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-center lg:gap-8">
+            <div className="min-w-0 py-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center rounded-full border border-white/20 bg-white/[0.08] px-3 py-1.5 font-serif text-sm font-semibold text-[#f6e8c9]">
                   {trip.year}
@@ -149,17 +166,72 @@ function TripDetailsPage() {
               </p>
             </div>
 
-            <div className="hidden rounded-2xl border border-white/[0.14] bg-white/[0.055] p-5 text-right backdrop-blur-sm lg:block">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d5b77f]">
-                Wanderlist
-              </p>
-              <div className="my-4 ml-auto h-px w-10 bg-[#d5b77f]/70" />
-              <p className="font-serif text-xl italic text-[#fffdf6]">
-                {isCompleted ? "A story to keep." : "A story to write."}
-              </p>
-              <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.16em] text-[#aebfb4]">
-                {isCompleted ? "Travel memories" : "Travel plans"}
-              </p>
+            <div className="relative mx-auto h-[260px] w-full max-w-[390px] sm:h-[285px]">
+              {tripDestinations.slice(0, 4).map((destination, index) => (
+                <figure
+                  key={destination.id}
+                  className={`absolute z-10 w-[76px] rounded-md bg-[#fffdf6] p-1.5 pb-2 shadow-[0_8px_18px_rgba(0,0,0,0.24)] transition-transform duration-500 hover:z-30 hover:scale-110 sm:w-[88px] ${collagePositions[index]}`}
+                >
+                  <img
+                    src={destination.imageUrl}
+                    alt={destination.title}
+                    loading="lazy"
+                    className="h-[58px] w-full rounded-[3px] object-cover sm:h-[66px]"
+                  />
+                  <figcaption className="mt-1 truncate text-center font-serif text-[9px] font-semibold text-[#365746] sm:text-[10px]">
+                    {destination.title}
+                  </figcaption>
+                </figure>
+              ))}
+
+              {mainTripPhoto ? (
+                <figure className="absolute left-1/2 top-1/2 z-20 w-[62%] max-w-[248px] -translate-x-1/2 -translate-y-1/2 rotate-2 rounded-lg bg-[#fffdf6] p-2 pb-3 shadow-[0_16px_34px_rgba(0,0,0,0.3)] transition-transform duration-500 hover:rotate-0">
+                  <img
+                    src={mainTripPhoto}
+                    alt={mainPhotoLabel}
+                    className="h-[155px] w-full rounded-[4px] object-cover sm:h-[174px]"
+                  />
+                  <figcaption className="mt-2 truncate px-1 text-center font-serif text-xs italic text-[#365746]">
+                    {mainPhotoLabel}
+                  </figcaption>
+                </figure>
+              ) : (
+                <div className="absolute left-1/2 top-1/2 z-20 flex h-[190px] w-[62%] max-w-[248px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-lg border border-white/20 bg-white/[0.07] text-center text-[#d5b77f] backdrop-blur-sm">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-8 w-8"
+                  >
+                    <rect
+                      x="3.5"
+                      y="4.5"
+                      width="17"
+                      height="15"
+                      rx="2.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                    <circle
+                      cx="9"
+                      cy="10"
+                      r="1.7"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                    <path
+                      d="m5 17 4.5-4 3.2 2.5 2.2-2 4.1 3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span className="mt-3 text-[10px] font-semibold text-[#d1ddd5]">
+                    Add destinations to decorate your journal
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </section>
