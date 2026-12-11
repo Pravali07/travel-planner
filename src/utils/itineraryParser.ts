@@ -111,7 +111,7 @@ function parseActivity(line: string): ItineraryActivity | null {
   if (!cleanedLine) return null;
 
   const timeMatch = cleanedLine.match(
-    /^((?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))(?:\s*(?:-|–|—|:|\|)\s*|\s+)(.+)$/i,
+    /^((?:at\s+)?\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?(?:\s*[-–—]\s*\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?)?)(?:\s*(?:-|–|—|:|\|)\s*|\s+)(.+)$/i,
   );
 
   const time = timeMatch?.[1].replace(/^at\s+/i, "").trim() ?? "";
