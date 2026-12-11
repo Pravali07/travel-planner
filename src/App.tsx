@@ -1,15 +1,15 @@
 import DestinationCard from "./components/DestinationCard";
 import { AddNewDestinationButton } from "./components/AddDestinationButton";
-import { useDestinations } from "./hooks/useDestinations";
 import { DestinationFilters } from "./components/DestinationFilters";
 import type { DestinationFilter, DestinationSort } from "./data/destinations";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BrandLogo from "./components/BrandLogo";
+import { useDestinationContext } from "./context/DestinationContext";
 
 function App() {
   const { destinations, addDestination, updateDestinationStatus } =
-    useDestinations();
+    useDestinationContext();
   const [selectedFilter, setSelectedFilter] =
     useState<DestinationFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -96,7 +96,6 @@ function App() {
               </svg>
               Your bucket list
             </Link>
-
           </div>
 
           <a

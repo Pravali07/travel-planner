@@ -1,12 +1,12 @@
 import { Link, useParams } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
-import { useDestinations } from "../hooks/useDestinations";
 import { useTrips } from "../hooks/useTrips";
+import { useDestinationContext } from "../context/DestinationContext";
 
 function TripDetailsPage() {
   const { tripId } = useParams();
   const { trips } = useTrips();
-  const { destinations } = useDestinations();
+  const { destinations } = useDestinationContext();
 
   const parsedTripId = Number(tripId);
   const trip = trips.find((item) => item.id === parsedTripId);

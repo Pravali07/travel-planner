@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import type { Destination } from "../data/destinations";
 import type { Trip } from "../types/trips";
 import type { FavouriteCollection } from "../types/collections";
 import BrandLogo from "../components/BrandLogo";
@@ -8,9 +6,9 @@ import { AddTripModal } from "../components/AddTripModal";
 import { FavouriteCollectionModal } from "../components/FavouriteCollectionModal";
 import FavouriteCollectionCard from "../components/FavouriteCollectionCard";
 import TripCard from "../components/TripCard";
-import { useDestinations } from "../hooks/useDestinations";
 import { useTrips } from "../hooks/useTrips";
 import { useFavouriteCollections } from "../hooks/useFavouriteCollections";
+import { useDestinationContext } from "../context/DestinationContext";
 
 function groupTripsByYear(trips: Trip[]) {
   const groupedTrips = trips.reduce<Record<number, Trip[]>>((groups, trip) => {
@@ -25,14 +23,10 @@ function groupTripsByYear(trips: Trip[]) {
 }
 
 function BucketListPage() {
-  const { destinations, addDestination } = useDestinations();
+  const { destinations, addDestination } = useDestinationContext();
   const { trips, addTrip, updateTrip } = useTrips();
-  const {
-    collections,
-    addCollection,
-    updateCollection,
-    deleteCollection,
-  } = useFavouriteCollections();
+  const { collections, addCollection, updateCollection, deleteCollection } =
+    useFavouriteCollections();
 
   const [isTripModalOpen, setIsTripModalOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
@@ -66,7 +60,11 @@ function BucketListPage() {
     setIsCollectionModalOpen(true);
   };
 
-  const renderTripSection = (title: string, description: string, items: Trip[]) => {
+  const renderTripSection = (
+    title: string,
+    description: string,
+    items: Trip[],
+  ) => {
     const isCompletedSection = title === "Completed trips";
     const sectionTone = isCompletedSection
       ? "border-[#dce8dc] bg-[#eef5ed]"
@@ -74,62 +72,64 @@ function BucketListPage() {
     const dividerTone = isCompletedSection ? "bg-[#d9e5d8]" : "bg-[#eee2cd]";
 
     return (
-    <section className={`mt-10 rounded-[1.75rem] border p-5 sm:p-7 ${sectionTone}`}>
-      <div className="mb-5 flex flex-col gap-2 border-b border-[#e8ebe4] pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
-              {title}
-            </h2>
-            <span className="rounded-full bg-[#edf3e9] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
-              {items.length}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-slate-400">{description}</p>
-        </div>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8a7659]">
-          {items.length === 1 ? "1 trip" : `${items.length} trips`}
-        </span>
-      </div>
-
-      {items.length > 0 ? (
-        <div className="space-y-7">
-          {groupTripsByYear(items).map(([year, yearTrips]) => (
-            <div key={year}>
-              <div className="mb-3 flex items-center gap-3">
-                <span className="font-serif text-lg font-semibold text-[#a87943]">
-                  {year}
-                </span>
-                <span className={`h-px flex-1 ${dividerTone}`} />
-              </div>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {yearTrips.map((trip) => (
-                  <TripCard
-                    key={trip.id}
-                    trip={trip}
-                    destinations={destinations}
-                    onEdit={() => openEditTrip(trip)}
-                  />
-                ))}
-              </div>
+      <section
+        className={`mt-10 rounded-[1.75rem] border p-5 sm:p-7 ${sectionTone}`}
+      >
+        <div className="mb-5 flex flex-col gap-2 border-b border-[#e8ebe4] pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
+                {title}
+              </h2>
+              <span className="rounded-full bg-[#edf3e9] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
+                {items.length}
+              </span>
             </div>
-          ))}
+            <p className="mt-1 text-xs text-slate-400">{description}</p>
+          </div>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8a7659]">
+            {items.length === 1 ? "1 trip" : `${items.length} trips`}
+          </span>
         </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-[#dce3d9] bg-white/70 px-5 py-8 text-center">
-          <p className="text-sm font-medium text-[#315c45]">
-            {title === "Completed trips"
-              ? "Your travelled stories will appear here."
-              : "No upcoming trips yet."}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            {title === "Completed trips"
-              ? "Edit a trip and mark it as completed when you've been there."
-              : "Add a trip and choose Planning to start looking forward to it."}
-          </p>
-        </div>
-      )}
-    </section>
+
+        {items.length > 0 ? (
+          <div className="space-y-7">
+            {groupTripsByYear(items).map(([year, yearTrips]) => (
+              <div key={year}>
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="font-serif text-lg font-semibold text-[#a87943]">
+                    {year}
+                  </span>
+                  <span className={`h-px flex-1 ${dividerTone}`} />
+                </div>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {yearTrips.map((trip) => (
+                    <TripCard
+                      key={trip.id}
+                      trip={trip}
+                      destinations={destinations}
+                      onEdit={() => openEditTrip(trip)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#dce3d9] bg-white/70 px-5 py-8 text-center">
+            <p className="text-sm font-medium text-[#315c45]">
+              {title === "Completed trips"
+                ? "Your travelled stories will appear here."
+                : "No upcoming trips yet."}
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              {title === "Completed trips"
+                ? "Edit a trip and mark it as completed when you've been there."
+                : "Add a trip and choose Planning to start looking forward to it."}
+            </p>
+          </div>
+        )}
+      </section>
     );
   };
 
@@ -250,8 +250,8 @@ function BucketListPage() {
                 Your collections
               </h2>
               <p className="mt-1 text-xs leading-5 text-slate-400">
-                Group your hearted places into collections like Beach escapes
-                or Europe someday.
+                Group your hearted places into collections like Beach escapes or
+                Europe someday.
               </p>
             </div>
 
@@ -352,7 +352,8 @@ function BucketListPage() {
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">
           <p className="font-serif text-lg font-semibold tracking-[-0.06em] text-[#183f35]">
-            wander<span className="font-normal italic text-[#a87943]">list</span>
+            wander
+            <span className="font-normal italic text-[#a87943]">list</span>
             <span className="ml-2 font-sans text-[10px] font-normal tracking-normal text-slate-400">
               © 2026
             </span>
