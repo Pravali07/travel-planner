@@ -2,11 +2,18 @@ import { Link, useParams } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
 import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
+import { useState, type ChangeEvent } from "react";
+
+type PhotoPreview = {
+  file: File;
+  previewUrl: string;
+};
 
 function TripDetailsPage() {
   const { tripId } = useParams();
   const { trips } = useTripsContext();
   const { destinations } = useDestinationContext();
+  const [photos, setPhotos] = useState<PhotoPreview[]>([]);
 
   const parsedTripId = Number(tripId);
   const trip = trips.find((item) => item.id === parsedTripId);
@@ -16,6 +23,19 @@ function TripDetailsPage() {
       )
     : [];
   const isCompleted = trip?.status === "completed";
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files ?? []);
+
+    const previewPhotos = selectedFiles.map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+
+    setPhotos(previewPhotos);
+
+    event.target.value = "";
+  };
 
   if (!trip) {
     return (
@@ -159,6 +179,27 @@ function TripDetailsPage() {
             </div>
           )}
         </section>
+
+        {isCompleted && (
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFileChange}
+          />
+        )}
+        {isCompleted && photos.length > 0 && (
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {photos.map((photo) => (
+              <img
+                key={`${photo.file.name}-${photo.file.lastModified}`}
+                src={photo.previewUrl}
+                alt={photo.file.name}
+                className="h-40 w-full rounded-xl object-cover"
+              />
+            ))}
+          </div>
+        )}
 
         <footer className="mt-16 border-t border-slate-200/80 pt-6 text-center text-xs text-slate-400">
           A little more of your travel story, saved in Wanderlist.
