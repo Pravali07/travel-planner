@@ -156,7 +156,7 @@ function parseActivity(line: string): ItineraryActivity | null {
 
   // Labels like "Evening:", "Morning (9-10am):", "Travel:", and "Best light:".
   const periodPrefix = cleanedLine.match(
-    /^((?:early\s+|late\s+)?(?:morning|midday|afternoon|evening|night|sunrise|sunset|travel|full\s+day|return)(?:\s*\([^)]*\))?|best light|note|optional)\s*:\s*(.+)$/i,
+    /^((?:early\s+|late\s+)?(?:morning|midday(?:-afternoon)?|afternoon|evening|night|sunrise|sunset|travel|full\s+day|return)(?:\s*\([^)]*\))?|best light|note|optional)\s*:\s*(.+)$/i,
   );
 
   const generalPrefix = cleanedLine.match(
