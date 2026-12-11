@@ -39,6 +39,8 @@ function BucketListPage() {
     useState<FavouriteCollection | null>(null);
   const [showAllCompletedTrips, setShowAllCompletedTrips] = useState(false);
   const [showAllUpcomingTrips, setShowAllUpcomingTrips] = useState(false);
+  const [isCompletedTripsOpen, setIsCompletedTripsOpen] = useState(true);
+  const [isUpcomingTripsOpen, setIsUpcomingTripsOpen] = useState(true);
 
   const completedTrips = trips.filter((trip) => trip.status === "completed");
   const upcomingTrips = trips.filter((trip) => trip.status === "planned");
@@ -70,93 +72,141 @@ function BucketListPage() {
     title: string,
     description: string,
     items: Trip[],
-    isExpanded: boolean,
-    onToggleExpanded: () => void,
+    isOpen: boolean,
+    onToggleOpen: () => void,
+    showAllTrips: boolean,
+    onToggleShowAll: () => void,
   ) => {
     const orderedTrips = groupTripsByYear(items).flatMap(
       ([, yearTrips]) => yearTrips,
     );
-    const visibleTrips = isExpanded ? orderedTrips : orderedTrips.slice(0, 3);
+    const visibleTrips = showAllTrips
+      ? orderedTrips
+      : orderedTrips.slice(0, 3);
     const isCompletedSection = title === "Completed trips";
     const sectionTone = isCompletedSection
       ? "border-[#dce8dc] bg-[#eef5ed]"
       : "border-[#efe3cf] bg-[#fbf5e9]";
     const dividerTone = isCompletedSection ? "bg-[#d9e5d8]" : "bg-[#eee2cd]";
+    const contentId = isCompletedSection
+      ? "completed-trips-content"
+      : "upcoming-trips-content";
 
     return (
       <section
-        className={`mt-10 rounded-[1.75rem] border p-5 sm:p-7 ${sectionTone}`}
+        className={`mt-8 overflow-hidden rounded-[1.6rem] border p-4 shadow-[0_4px_18px_rgba(24,63,53,0.025)] sm:p-6 ${sectionTone}`}
       >
-        <div className="mb-5 flex flex-col gap-2 border-b border-[#e8ebe4] pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+          className="group flex w-full items-center justify-between gap-4 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2] focus-visible:ring-offset-4"
+        >
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-3">
+              <span className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
                 {title}
-              </h2>
-              <span className="rounded-full bg-[#edf3e9] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
+              </span>
+              <span className="rounded-full border border-white/80 bg-white/75 px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
                 {items.length}
               </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-400">{description}</p>
-          </div>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8a7659]">
-            {items.length === 1 ? "1 trip" : `${items.length} trips`}
+            </span>
+            <span className="mt-1 block text-xs text-[#7b8c80]">
+              {description}
+            </span>
           </span>
-        </div>
 
-        {items.length > 0 ? (
-          <>
-            <div className="space-y-7">
-              {groupTripsByYear(visibleTrips).map(([year, yearTrips]) => (
-                <div key={year}>
-                  <div className="mb-3 flex items-center gap-3">
-                    <span className="font-serif text-lg font-semibold text-[#a87943]">
-                      {year}
-                    </span>
-                    <span className={`h-px flex-1 ${dividerTone}`} />
-                  </div>
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-                    {yearTrips.map((trip) => (
-                      <TripCard
-                        key={trip.id}
-                        trip={trip}
-                        destinations={destinations}
-                        onEdit={() => openEditTrip(trip)}
-                      />
-                    ))}
-                  </div>
+          <span className="flex shrink-0 items-center gap-3">
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a7659] sm:inline">
+              {items.length === 1 ? "1 trip" : `${items.length} trips`}
+            </span>
+            <span
+              className={
+                "grid h-9 w-9 place-items-center rounded-full border border-white/80 bg-white/75 text-[#52705b] shadow-sm transition-transform duration-300 " +
+                (isOpen ? "rotate-180" : "rotate-0")
+              }
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-4 w-4"
+              >
+                <path
+                  d="m5 7.5 5 5 5-5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        {isOpen && (
+          <div
+            id={contentId}
+            className="animate-fade-up mt-5 border-t border-black/5 pt-5"
+          >
+            {items.length > 0 ? (
+              <>
+                <div className="space-y-6">
+                  {groupTripsByYear(visibleTrips).map(([year, yearTrips]) => (
+                    <div key={year}>
+                      <div className="mb-3 flex items-center gap-3">
+                        <span className="font-serif text-lg font-semibold text-[#a87943]">
+                          {year}
+                        </span>
+                        <span className={`h-px flex-1 ${dividerTone}`} />
+                      </div>
+                      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+                        {yearTrips.map((trip) => (
+                          <TripCard
+                            key={trip.id}
+                            trip={trip}
+                            destinations={destinations}
+                            onEdit={() => openEditTrip(trip)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            {items.length > 3 && (
-              <div className="mt-4 flex justify-center border-t border-black/5 pt-4">
-                <button
-                  type="button"
-                  onClick={onToggleExpanded}
-                  aria-expanded={isExpanded}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-2 text-xs font-semibold text-[#52705b] shadow-sm transition hover:border-[#cbd9ce] hover:bg-white hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
-                >
-                  {isExpanded
-                    ? "Show fewer trips"
-                    : `Show all ${items.length} trips`}
-                  <span aria-hidden="true">{isExpanded ? "↑" : "↓"}</span>
-                </button>
+                {items.length > 3 && (
+                  <div className="mt-5 flex justify-center border-t border-black/5 pt-4">
+                    <button
+                      type="button"
+                      onClick={onToggleShowAll}
+                      aria-expanded={showAllTrips}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-2 text-xs font-semibold text-[#52705b] shadow-sm transition hover:border-[#cbd9ce] hover:bg-white hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
+                    >
+                      {showAllTrips
+                        ? "Show fewer trips"
+                        : `Show all ${items.length} trips`}
+                      <span aria-hidden="true">
+                        {showAllTrips ? "↑" : "↓"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-white/90 bg-white/65 px-5 py-8 text-center">
+                <p className="text-sm font-medium text-[#315c45]">
+                  {isCompletedSection
+                    ? "Your travelled stories will appear here."
+                    : "No upcoming trips yet."}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {isCompletedSection
+                    ? "Edit a trip and mark it as completed when you've been there."
+                    : "Add a trip and choose Planning to start looking forward to it."}
+                </p>
               </div>
             )}
-          </>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-[#dce3d9] bg-white/70 px-5 py-8 text-center">
-            <p className="text-sm font-medium text-[#315c45]">
-              {title === "Completed trips"
-                ? "Your travelled stories will appear here."
-                : "No upcoming trips yet."}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              {title === "Completed trips"
-                ? "Edit a trip and mark it as completed when you've been there."
-                : "Add a trip and choose Planning to start looking forward to it."}
-            </p>
           </div>
         )}
       </section>
@@ -262,6 +312,8 @@ function BucketListPage() {
           "Completed trips",
           "The places that have become part of your story.",
           completedTrips,
+          isCompletedTripsOpen,
+          () => setIsCompletedTripsOpen((open) => !open),
           showAllCompletedTrips,
           () => setShowAllCompletedTrips((expanded) => !expanded),
         )}
@@ -270,6 +322,8 @@ function BucketListPage() {
           "Upcoming trips",
           "The adventures you have something to look forward to.",
           upcomingTrips,
+          isUpcomingTripsOpen,
+          () => setIsUpcomingTripsOpen((open) => !open),
           showAllUpcomingTrips,
           () => setShowAllUpcomingTrips((expanded) => !expanded),
         )}
