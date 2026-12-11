@@ -133,6 +133,8 @@ export const AddTripModal = ({
       year: parsedYear,
       status,
       destinationIds: selectedDestinationIds,
+      // Preserve any itinerary when the trip's basic details are edited.
+      itineraryText: trip?.itineraryText ?? "",
     };
 
     if (trip && updateTrip) {
