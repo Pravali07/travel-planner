@@ -182,3 +182,106 @@ app.post("/api/ai/highlights", async (req, res) => {
     });
   }
 });
+
+app.post("/api/ai/compare", async (req, res) => {
+  const { country1, country2 } = req.body;
+
+  if (!country1 || !country2) {
+    return res.status(400).json({
+      error: "We need to countries to compare against",
+    });
+  }
+
+  try {
+    const prompt = `
+You are a travel comparison assistant.
+
+Compare ${country1} and ${country2} as travel destinations.
+
+Return the comparison in the following JSON format:
+
+{
+  "country1": {
+    "name": "${country1}",
+    "attractions": "Short description",
+    "culture": "Short description",
+    "food": "Short description",
+    "budget": "Short description",
+    "bestFor": "Short description"
+  },
+  "country2": {
+    "name": "${country2}",
+    "attractions": "Short description",
+    "culture": "Short description",
+    "food": "Short description",
+    "budget": "Short description",
+    "bestFor": "Short description"
+  },
+  "recommendation": "A short recommendation explaining which country suits different types of travellers."
+}
+
+Rules:
+- Return valid JSON only. No Markdown or code fences.
+- Use very simple English.
+- Keep each category to one short sentence.
+- Use the same categories for both countries.
+- Focus on experiences that travellers can enjoy.
+- For budget, give only a general comparison. Do not invent exact prices.
+- Do not include visa requirements or live travel information.
+- Avoid unnecessary explanations.
+- Make the recommendation concise and practical.
+`;
+
+    const model = process.env.GEMINI_MODEL;
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: prompt }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 400,
+            responseMimeType: "application/json",
+          },
+        }),
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Gemini API error:", data.error);
+      return res.status(response.status).json({
+        error: "Unable to generate destination highlights.",
+      });
+    }
+
+    const reply =
+      data.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text || "")
+        .join("") || "";
+
+    const result = JSON.parse(reply);
+
+    return res.json({
+      success: true,
+      result,
+    });
+  } catch (error) {
+    console.error("Comparison failed", error);
+
+    return res.status(500).json({
+      error: "Unable to compare countries.",
+    });
+  }
+});
