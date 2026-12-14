@@ -168,7 +168,7 @@ function App() {
     return 0; // Default order (no sorting)
   });
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900">
+    <main className="min-h-screen bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
         <header className="flex items-center justify-between">
           <BrandLogo />
@@ -233,7 +233,7 @@ function App() {
           </div>
         </header>
 
-        <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-[#183f35] shadow-[0_24px_70px_rgba(24,63,53,0.16)]">
+        <section className="relative mt-7 overflow-hidden rounded-[2rem] bg-[#183f35] shadow-[0_24px_70px_rgba(24,63,53,0.16)]">
           <img
             src="/images/queenstown.png"
             alt=""
@@ -244,7 +244,7 @@ function App() {
           <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#e9c78e]/15 blur-3xl" />
           <div className="absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-teal-200/10 blur-3xl" />
 
-          <div className="relative grid gap-10 px-6 py-11 sm:px-10 sm:py-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:px-14 lg:py-16">
+          <div className="relative grid gap-8 px-6 py-9 sm:px-10 sm:py-11 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:px-14 lg:py-12">
             <div className="max-w-3xl animate-hero-in">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3d6a2] backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#f3d6a2] shadow-[0_0_12px_#f3d6a2]" />
@@ -294,11 +294,11 @@ function App() {
                   </span>
                 </div>
                 <div className="my-5 h-px bg-white/15" />
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="text-white/55">
                     The adventure starts here
                   </span>
-                  <span className="font-semibold text-[#f1d39e]">
+                  <span className="whitespace-nowrap font-semibold text-[#f1d39e]">
                     Let’s go ↗
                   </span>
                 </div>
@@ -326,7 +326,6 @@ function App() {
           </div>
         </section>
 
-        <CountryComparisonSection destinations={destinations} />
 
         <section id="destinations" className="scroll-mt-8 pt-14 sm:pt-16">
           <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -367,6 +366,8 @@ function App() {
             onClearFilters={clearFilters}
           />
 
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+            <div className="order-2 min-w-0 xl:order-1">
           {activeHighlightDestination && (
             <DestinationHighlightsPanel
               destination={activeHighlightDestination}
@@ -379,7 +380,7 @@ function App() {
           )}
 
           {sortedDestinations.length > 0 ? (
-            <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 2xl:grid-cols-3">
               {sortedDestinations.map((destination, index) => (
                 <DestinationCard
                   key={destination.id}
@@ -424,6 +425,11 @@ function App() {
               )}
             </div>
           )}
+            </div>
+            <div className="order-1 min-w-0 xl:order-2">
+              <CountryComparisonSection destinations={destinations} />
+            </div>
+          </div>
         </section>
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">

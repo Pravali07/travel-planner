@@ -156,7 +156,15 @@ function TripDetailsPage() {
     return (
       <main className="min-h-screen bg-[#f7f8f5] px-4 py-8 text-slate-900">
         <div className="mx-auto max-w-5xl">
-          <BrandLogo />
+          <div className="flex items-center justify-between">
+            <BrandLogo />
+            <Link
+              to="/"
+              className="rounded-full border border-[#dce5dc] bg-white px-4 py-2.5 text-xs font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#f4f8f2]"
+            >
+              Discover
+            </Link>
+          </div>
           <section className="mt-16 rounded-[1.75rem] border border-dashed border-[#d6dfd5] bg-white px-6 py-14 text-center">
             <h1 className="font-serif text-2xl font-semibold text-[#183f35]">
               We couldn't find that trip
@@ -181,12 +189,21 @@ function TripDetailsPage() {
       <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
         <header className="flex items-center justify-between border-b border-[#e8ebe4] pb-5">
           <BrandLogo />
-          <Link
-            to="/bucket-list"
-            className="rounded-full border border-[#dce5dc] bg-white px-4 py-2.5 text-xs font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#f4f8f2]"
-          >
-            ← All trips
-          </Link>
+          <nav aria-label="Main navigation" className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="rounded-full px-2 py-2 text-[10px] font-semibold text-[#718075] transition hover:bg-white hover:text-[#183f35] sm:px-4 sm:text-xs"
+            >
+              Discover
+            </Link>
+            <Link
+              to="/bucket-list"
+              className="rounded-full border border-[#dce5dc] bg-[#edf3e9] px-2 py-2 text-[10px] font-semibold text-[#315c45] transition hover:border-[#b8cdb9] hover:bg-[#f4f8f2] sm:px-4 sm:text-xs"
+            >
+              <span className="sm:hidden">Trips</span>
+              <span className="hidden sm:inline">← All trips</span>
+            </Link>
+          </nav>
         </header>
 
         <section className="relative isolate mt-7 overflow-hidden rounded-[2rem] border border-[#315b4b] bg-gradient-to-br from-[#183f35] via-[#194538] to-[#102e27] px-6 py-7 shadow-[0_18px_42px_rgba(16,46,39,0.18)] sm:px-9 sm:py-9 lg:px-10 lg:py-10">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { Trip } from "../types/trips";
 import type { FavouriteCollection } from "../types/collections";
 import BrandLogo from "../components/BrandLogo";
@@ -216,8 +217,23 @@ function BucketListPage() {
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
-        <header className="border-b border-[#e8ebe4] pb-5">
+        <header className="flex items-center justify-between border-b border-[#e8ebe4] pb-5">
           <BrandLogo />
+          <nav aria-label="Main navigation" className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="rounded-full px-2 py-2 text-[10px] font-semibold text-[#718075] transition hover:bg-white hover:text-[#183f35] sm:px-4 sm:text-xs"
+            >
+              Discover
+            </Link>
+            <span
+              aria-current="page"
+              className="rounded-full border border-[#dce5dc] bg-[#edf3e9] px-2 py-2 text-[10px] font-semibold text-[#183f35] sm:px-4 sm:text-xs"
+            >
+              <span className="sm:hidden">My list</span>
+              <span className="hidden sm:inline">Your bucket list</span>
+            </span>
+          </nav>
         </header>
 
         <section className="pt-8 sm:pt-10">

@@ -19,18 +19,26 @@ function CountryComparisonSection({
   destinations,
 }: CountryComparisonSectionProps) {
   const countries = Array.from(
-    new Set(destinations.map((destination) => destination.country.trim()).filter(Boolean)),
+    new Set(
+      destinations
+        .map((destination) => destination.country.trim())
+        .filter(Boolean),
+    ),
   ).sort((a, b) => a.localeCompare(b));
 
   const [country1, setCountry1] = useState("");
   const [country2, setCountry2] = useState("");
-  const [comparison, setComparison] = useState<CountryComparisonResult | null>(null);
+  const [comparison, setComparison] = useState<CountryComparisonResult | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleCompare = async () => {
     if (!country1 || !country2 || country1 === country2) return;
 
+    setIsExpanded(true);
     setIsLoading(true);
     setError(null);
     setComparison(null);
@@ -57,184 +65,243 @@ function CountryComparisonSection({
   )?.imageUrl;
 
   return (
-    <section className="mt-10 overflow-hidden rounded-[1.75rem] border border-[#e2e9df] bg-white shadow-[0_8px_30px_rgba(24,63,53,0.045)]">
-      <div className="flex flex-col gap-5 px-5 py-6 sm:px-7 sm:py-7 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-xl">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a17b43]">
-            Make the choice easier
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-[#183f35] sm:text-3xl">
-            Compare countries
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            See how two destinations compare before you decide where to go.
-          </p>
+    <aside className="min-w-0 xl:sticky xl:top-6">
+      <section className="overflow-hidden rounded-[1.5rem] border border-[#e2e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.055)]">
+        <div className="border-b border-[#edf0e9] bg-gradient-to-br from-[#f8faf5] to-[#f1f5ed] p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
+                Plan with confidence
+              </p>
+              <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.04em] text-[#183f35]">
+                Compare countries
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-[#718075]">
+                Weigh up two places before you choose.
+              </p>
+            </div>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e1e9dc] bg-white font-serif text-sm font-semibold text-[#6f896f] shadow-sm">
+              VS
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            aria-expanded={isExpanded}
+            aria-controls="country-comparison-content"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#d8e3d5] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#42634b] transition hover:border-[#bfcfba] hover:bg-[#f8faf6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] xl:hidden"
+          >
+            {isExpanded ? "Hide comparison" : "Choose countries"}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+            >
+              <path
+                d="m5 7.5 5 5 5-5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
         </div>
 
-        <div className="grid w-full gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:max-w-[690px]">
-          <label className="block min-w-0">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#809083]">
-              Country 1
-            </span>
-            <select
-              value={country1}
-              onChange={(event) => {
-                setCountry1(event.target.value);
-                if (event.target.value === country2) setCountry2("");
-                setComparison(null);
-                setError(null);
-              }}
-              className="h-11 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcf9] px-3 text-sm font-semibold text-[#315443] outline-none transition focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
-            >
-              <option value="">Choose a country</option>
-              {countries.map((country) => (
-                <option key={country} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block min-w-0">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#809083]">
-              Country 2
-            </span>
-            <select
-              value={country2}
-              onChange={(event) => {
-                setCountry2(event.target.value);
-                setComparison(null);
-                setError(null);
-              }}
-              className="h-11 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcf9] px-3 text-sm font-semibold text-[#315443] outline-none transition focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
-            >
-              <option value="">Choose a country</option>
-              {countries
-                .filter((country) => country !== country1)
-                .map((country) => (
+        <div
+          id="country-comparison-content"
+          className={`${isExpanded ? "block" : "hidden"} xl:block`}
+        >
+          <div className="space-y-3 p-4 sm:p-5">
+            <label className="block">
+              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#809083]">
+                First country
+              </span>
+              <select
+                value={country1}
+                onChange={(event) => {
+                  setCountry1(event.target.value);
+                  if (event.target.value === country2) setCountry2("");
+                  setComparison(null);
+                  setError(null);
+                }}
+                className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcf9] px-3 text-xs font-semibold text-[#315443] outline-none transition focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+              >
+                <option value="">Choose a country</option>
+                {countries.map((country) => (
                   <option key={country} value={country}>
                     {country}
                   </option>
                 ))}
-            </select>
-          </label>
+              </select>
+            </label>
 
-          <button
-            type="button"
-            onClick={() => void handleCompare()}
-            disabled={!country1 || !country2 || country1 === country2 || isLoading}
-            className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#183f35] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#285b49] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-3 lg:col-span-1"
-          >
-            {isLoading ? (
-              <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
-                Comparing
-              </>
-            ) : (
-              <>
-                Compare
-                <span aria-hidden="true">→</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+            <label className="block">
+              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#809083]">
+                Second country
+              </span>
+              <select
+                value={country2}
+                onChange={(event) => {
+                  setCountry2(event.target.value);
+                  setComparison(null);
+                  setError(null);
+                }}
+                className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcf9] px-3 text-xs font-semibold text-[#315443] outline-none transition focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+              >
+                <option value="">Choose a different country</option>
+                {countries
+                  .filter((country) => country !== country1)
+                  .map((country) => (
+                    <option key={country} value={country}>
+                      {country}
+                    </option>
+                  ))}
+              </select>
+            </label>
 
-      {error && (
-        <div role="alert" className="mx-5 mb-5 rounded-xl border border-[#f0deda] bg-[#fff8f6] px-4 py-3 text-sm text-[#9b5c55] sm:mx-7">
-          {error}
-        </div>
-      )}
-
-      {comparison && (
-        <div className="border-t border-[#edf0e9] px-4 pb-5 pt-4 sm:px-7 sm:pb-7">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849184]">
-              Side-by-side comparison
+            <p className="-mt-1 text-[10px] leading-4 text-[#98a397]">
+              Choose from countries already in your destination list.
             </p>
+
             <button
               type="button"
-              onClick={() => setComparison(null)}
-              className="text-xs font-semibold text-[#6e8673] transition hover:text-[#183f35]"
+              onClick={() => void handleCompare()}
+              disabled={!country1 || !country2 || country1 === country2 || isLoading}
+              aria-busy={isLoading}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#183f35] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#285b49] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Clear results
+              {isLoading ? (
+                <>
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+                  Comparing…
+                </>
+              ) : (
+                <>
+                  Compare countries
+                  <span aria-hidden="true">→</span>
+                </>
+              )}
             </button>
-          </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#e8ede5]">
-            <table className="w-full min-w-[650px] table-fixed border-collapse text-left">
-              <thead>
-                <tr className="bg-[#f7f9f4]">
-                  <th className="w-[155px] border-b border-[#e8ede5] p-3 align-bottom text-[10px] font-bold uppercase tracking-[0.12em] text-[#849184] sm:p-4">
-                    Compare
-                  </th>
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#f0deda] bg-[#fff8f6] px-3 py-2.5 text-xs leading-5 text-[#9b5c55]"
+              >
+                {error}
+              </div>
+            )}
+
+            {isLoading && (
+              <div
+                aria-live="polite"
+                className="rounded-xl border border-[#e8ede5] bg-[#fbfcf9] p-3"
+              >
+                <p className="text-xs font-semibold text-[#42634b]">
+                  Comparing your choices…
+                </p>
+                <div className="mt-3 space-y-2">
+                  {[0, 1, 2, 3].map((item) => (
+                    <div key={item} className="h-2 animate-pulse rounded-full bg-[#e8eee4]" />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {comparison && !isLoading && (
+              <div className="space-y-3 border-t border-[#edf0e9] pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#849184]">
+                    Side-by-side
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setComparison(null)}
+                    className="text-[10px] font-semibold text-[#829381] transition hover:text-[#315c45]"
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
                   {[comparison.country1, comparison.country2].map((country, index) => {
                     const image = index === 0 ? country1Image : country2Image;
                     return (
-                      <th
+                      <div
                         key={country.name}
-                        scope="col"
-                        className="w-[calc((100%-155px)/2)] border-b border-l border-[#e8ede5] p-3 align-bottom sm:p-4"
+                        className="min-w-0 overflow-hidden rounded-xl border border-[#e7ece4] bg-[#fbfcf9]"
                       >
-                        <div className="flex items-center gap-3">
-                          {image ? (
-                            <img
-                              src={image}
-                              alt=""
-                              className="h-12 w-14 shrink-0 rounded-xl object-cover sm:h-14 sm:w-16"
-                            />
-                          ) : (
-                            <span className="grid h-12 w-14 shrink-0 place-items-center rounded-xl bg-[#eaf0e6] text-xl text-[#6d8b70] sm:h-14 sm:w-16">
-                              {index === 0 ? "①" : "②"}
-                            </span>
-                          )}
-                          <span className="text-sm font-bold text-[#183f35] sm:text-base">
-                            {country.name}
-                          </span>
-                        </div>
-                      </th>
+                        {image ? (
+                          <img
+                            src={image}
+                            alt=""
+                            className="h-16 w-full object-cover"
+                          />
+                        ) : (
+                          <div className="grid h-16 place-items-center bg-[#edf3e9] font-serif text-xl text-[#789078]">
+                            {country.name.slice(0, 1)}
+                          </div>
+                        )}
+                        <p className="truncate px-2.5 py-2 text-[11px] font-bold text-[#315443]">
+                          {country.name}
+                        </p>
+                      </div>
                     );
                   })}
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonRows.map((row, index) => (
-                  <tr
-                    key={row.key}
-                    className={index % 2 === 0 ? "bg-white" : "bg-[#fbfcf9]"}
-                  >
-                    <th
-                      scope="row"
-                      className="border-b border-[#edf0e9] p-3 text-xs font-bold text-[#536a5a] sm:p-4 sm:text-sm"
-                    >
-                      {row.label}
-                    </th>
-                    <td className="border-b border-l border-[#edf0e9] p-3 text-xs leading-5 text-[#59695f] sm:p-4 sm:text-sm sm:leading-6">
-                      {comparison.country1[row.key]}
-                    </td>
-                    <td className="border-b border-l border-[#edf0e9] p-3 text-xs leading-5 text-[#59695f] sm:p-4 sm:text-sm sm:leading-6">
-                      {comparison.country2[row.key]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </div>
 
-          <div className="mt-4 rounded-2xl border border-[#e8e2d3] bg-[#fbf7ed] px-4 py-4 sm:px-5">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#9a7846]">
-              Wanderlist recommendation
-            </p>
-            <p className="mt-1.5 text-sm leading-6 text-[#58665a]">
-              {comparison.recommendation}
-            </p>
+                <div className="space-y-2">
+                  {comparisonRows.map((row) => (
+                    <div
+                      key={row.key}
+                      className="rounded-xl border border-[#edf0e8] bg-white p-3"
+                    >
+                      <p className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#a17b43]">
+                        {row.label}
+                      </p>
+                      <div className="mt-2 grid grid-cols-2 gap-2.5">
+                        <p className="min-w-0 text-[11px] leading-[1.45] text-[#59695f]">
+                          {comparison.country1[row.key]}
+                        </p>
+                        <p className="min-w-0 border-l border-[#edf0e8] pl-2.5 text-[11px] leading-[1.45] text-[#59695f]">
+                          {comparison.country2[row.key]}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-xl border border-[#e8e2d3] bg-[#fbf7ed] p-3.5">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#9a7846]">
+                    Wanderlist recommendation
+                  </p>
+                  <p className="mt-1.5 text-xs leading-5 text-[#58665a]">
+                    {comparison.recommendation}
+                  </p>
+                </div>
+                <p className="text-[9px] leading-4 text-[#9aa49a]">
+                  General travel guidance. Costs and experiences vary by region and season.
+                </p>
+              </div>
+            )}
+
+            {!comparison && !isLoading && !error && (
+              <div className="rounded-xl border border-dashed border-[#e1e8dc] bg-[#fbfcf9] px-3 py-4 text-center">
+                <p className="text-xs font-semibold text-[#58715e]">
+                  Your comparison will appear here
+                </p>
+                <p className="mt-1 text-[10px] leading-4 text-[#98a397]">
+                  Choose two countries to compare places, culture, food and budget.
+                </p>
+              </div>
+            )}
           </div>
-          <p className="mt-3 text-[10px] text-[#9aa49a]">
-            General travel guidance. Costs and experiences can vary by region and season.
-          </p>
         </div>
-      )}
-    </section>
+      </section>
+    </aside>
   );
 }
 
