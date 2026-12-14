@@ -4,9 +4,17 @@ import BrandLogo from "../components/BrandLogo";
 import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
 import {
+  formatItineraryText,
   getItineraryHighlights,
   parseItineraryText,
 } from "../utils/itineraryParser";
+import { generateTripItinerary } from "../services/aiService";
+import type {
+  ItineraryActivity,
+  ItineraryDay,
+  Trip,
+  BudgetRange,
+} from "../types/trips";
 
 type PhotoPreview = {
   file: File;
@@ -21,6 +29,25 @@ function TripDetailsPage() {
   const [itineraryDraft, setItineraryDraft] = useState("");
   const [isEditingItinerary, setIsEditingItinerary] = useState(false);
   const [collapsedDays, setCollapsedDays] = useState<Record<string, boolean>>({});
+  const [showGenerationOptions, setShowGenerationOptions] = useState(false);
+  const [generationStartDate, setGenerationStartDate] = useState("");
+  const [generationEndDate, setGenerationEndDate] = useState("");
+  const [travellers, setTravellers] = useState(2);
+  const [travelStyle, setTravelStyle] = useState<"budget" | "mid-range" | "comfortable">("mid-range");
+  const [dailyPace, setDailyPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
+  const [isGeneratingItinerary, setIsGeneratingItinerary] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [editingActivity, setEditingActivity] = useState<{
+    dayId: string;
+    activityId: string;
+    time: string;
+    title: string;
+    description: string;
+  } | null>(null);
+  const [editingDayTitle, setEditingDayTitle] = useState<{
+    dayId: string;
+    title: string;
+  } | null>(null);
   const photosRef = useRef<PhotoPreview[]>([]);
 
   const parsedTripId = Number(tripId);
@@ -90,13 +117,21 @@ function TripDetailsPage() {
 
   useEffect(() => {
     setItineraryDraft(trip?.itineraryText ?? "");
+    setGenerationStartDate(trip?.startDate ?? "");
+    setGenerationEndDate(trip?.endDate ?? "");
     setIsEditingItinerary(false);
+    setShowGenerationOptions(false);
+    setGenerationError(null);
+    setEditingActivity(null);
     setCollapsedDays({});
-  }, [trip?.id, trip?.itineraryText]);
+  }, [trip?.id, trip?.itineraryText, trip?.startDate, trip?.endDate]);
 
   const parsedItinerary = useMemo(
-    () => parseItineraryText(trip?.itineraryText ?? ""),
-    [trip?.itineraryText],
+    () =>
+      trip?.itineraryDays?.length
+        ? trip.itineraryDays
+        : parseItineraryText(trip?.itineraryText ?? "", trip?.startDate),
+    [trip?.itineraryDays, trip?.itineraryText, trip?.startDate],
   );
 
   const itineraryHighlights = useMemo(
@@ -132,24 +167,163 @@ function TripDetailsPage() {
     },
   ];
 
+  const saveTripChanges = (changes: Partial<Omit<Trip, "id">>) => {
+    if (!trip) return;
+    const { id, ...currentTrip } = trip;
+    updateTrip(id, { ...currentTrip, ...changes });
+  };
+
+  const saveItineraryDays = (days: ItineraryDay[]) => {
+    saveTripChanges({
+      itineraryDays: days,
+      itineraryText: formatItineraryText(days),
+    });
+  };
+
   const handleSaveItinerary = () => {
     if (!trip || !itineraryDraft.trim()) return;
-
     const itineraryText = itineraryDraft.trim();
-
-    updateTrip(trip.id, {
-      name: trip.name,
-      year: trip.year,
-      status: trip.status,
-      destinationIds: trip.destinationIds,
-      itineraryText,
-    });
+    const itineraryDays = parseItineraryText(itineraryText, trip.startDate);
+    saveTripChanges({ itineraryText, itineraryDays });
     setIsEditingItinerary(false);
   };
 
   const handleCancelItineraryEdit = () => {
     setItineraryDraft(trip?.itineraryText ?? "");
     setIsEditingItinerary(false);
+  };
+
+  const handleGenerateItinerary = async () => {
+    if (!trip || tripDestinations.length === 0) return;
+    if (!generationStartDate || !generationEndDate) {
+      setGenerationError("Add both travel dates to generate your itinerary.");
+      return;
+    }
+    if (generationEndDate < generationStartDate) {
+      setGenerationError("The end date must be after the start date.");
+      return;
+    }
+
+    const start = new Date(`${generationStartDate}T00:00:00Z`);
+    const end = new Date(`${generationEndDate}T00:00:00Z`);
+    const dayCount = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+    if (dayCount > 14) {
+      setGenerationError("For now, AI itinerary generation supports trips up to 14 days.");
+      return;
+    }
+
+    setIsGeneratingItinerary(true);
+    setGenerationError(null);
+    try {
+      const result = await generateTripItinerary({
+        startDate: generationStartDate,
+        endDate: generationEndDate,
+        destinations: tripDestinations.map(({ title, country }) => ({ title, country })),
+        travellers,
+        travelStyle,
+        pace: dailyPace,
+        currency: "INR",
+      });
+
+      const itineraryText = formatItineraryText(result.days);
+      saveTripChanges({
+        startDate: generationStartDate,
+        endDate: generationEndDate,
+        year: Number(generationStartDate.slice(0, 4)),
+        itineraryDays: result.days,
+        itineraryText,
+        budget: result.budget,
+      });
+      setItineraryDraft(itineraryText);
+      setShowGenerationOptions(false);
+      setIsEditingItinerary(false);
+    } catch (error) {
+      setGenerationError(
+        error instanceof Error
+          ? error.message
+          : "Unable to generate your itinerary. Please try again.",
+      );
+    } finally {
+      setIsGeneratingItinerary(false);
+    }
+  };
+
+  const saveDayTitle = () => {
+    if (!editingDayTitle?.title.trim()) return;
+    const updatedDays = parsedItinerary.map((day) =>
+      day.id === editingDayTitle.dayId
+        ? { ...day, title: editingDayTitle.title.trim() }
+        : day,
+    );
+    saveItineraryDays(updatedDays);
+    setEditingDayTitle(null);
+  };
+
+  const beginActivityEdit = (day: ItineraryDay, activity: ItineraryActivity) => {
+    setEditingActivity({
+      dayId: day.id,
+      activityId: activity.id,
+      time: activity.time,
+      title: activity.title,
+      description: activity.description,
+    });
+  };
+
+  const saveActivityEdit = () => {
+    if (!editingActivity) return;
+    const updatedDays = parsedItinerary.map((day) =>
+      day.id !== editingActivity.dayId
+        ? day
+        : {
+            ...day,
+            activities: day.activities.map((activity) =>
+              activity.id === editingActivity.activityId
+                ? {
+                    ...activity,
+                    time: editingActivity.time.trim(),
+                    title: editingActivity.title.trim(),
+                    description: editingActivity.description.trim(),
+                  }
+                : activity,
+            ),
+          },
+    );
+    saveItineraryDays(updatedDays);
+    setEditingActivity(null);
+  };
+
+  const deleteActivity = (dayId: string, activityId: string) => {
+    const updatedDays = parsedItinerary.map((day) =>
+      day.id === dayId
+        ? { ...day, activities: day.activities.filter((activity) => activity.id !== activityId) }
+        : day,
+    ).filter((day) => day.activities.length > 0);
+    saveItineraryDays(updatedDays);
+    setEditingActivity(null);
+  };
+
+  const moveActivity = (dayId: string, activityIndex: number, offset: -1 | 1) => {
+    const updatedDays = parsedItinerary.map((day) => {
+      if (day.id !== dayId) return day;
+      const targetIndex = activityIndex + offset;
+      if (targetIndex < 0 || targetIndex >= day.activities.length) return day;
+      const activities = [...day.activities];
+      [activities[activityIndex], activities[targetIndex]] = [
+        activities[targetIndex],
+        activities[activityIndex],
+      ];
+      return { ...day, activities };
+    });
+    saveItineraryDays(updatedDays);
+  };
+
+  const formatBudgetRange = (range: BudgetRange, currency: string) => {
+    const formatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    });
+    return `${formatter.format(range.min)} – ${formatter.format(range.max)}`;
   };
 
   if (!trip) {
@@ -187,7 +361,7 @@ function TripDetailsPage() {
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-slate-900">
       <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-5 sm:px-6 lg:px-10">
-        <header className="flex items-center justify-between border-b border-[#e8ebe4] pb-5">
+        <header className="no-print flex items-center justify-between border-b border-[#e8ebe4] pb-5">
           <BrandLogo />
           <nav aria-label="Main navigation" className="flex items-center gap-2">
             <Link
@@ -206,7 +380,7 @@ function TripDetailsPage() {
           </nav>
         </header>
 
-        <section className="relative isolate mt-7 overflow-hidden rounded-[2rem] border border-[#315b4b] bg-gradient-to-br from-[#183f35] via-[#194538] to-[#102e27] px-6 py-7 shadow-[0_18px_42px_rgba(16,46,39,0.18)] sm:px-9 sm:py-9 lg:px-10 lg:py-10">
+        <section className="no-print relative isolate mt-7 overflow-hidden rounded-[2rem] border border-[#315b4b] bg-gradient-to-br from-[#183f35] via-[#194538] to-[#102e27] px-6 py-7 shadow-[0_18px_42px_rgba(16,46,39,0.18)] sm:px-9 sm:py-9 lg:px-10 lg:py-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-32 -z-0 h-80 w-80 rounded-full border border-white/[0.08]"
@@ -329,7 +503,7 @@ function TripDetailsPage() {
         </section>
 
         {itineraryHighlights.length > 0 && (
-          <section className="mt-8">
+          <section className="no-print mt-8">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
                 <p className="mb-1 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
@@ -368,7 +542,16 @@ function TripDetailsPage() {
           </section>
         )}
 
-        <section className="mt-8 overflow-hidden rounded-[1.6rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
+        <section id="trip-itinerary-print" className="mt-8 overflow-hidden rounded-[1.6rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
+          <div className="hidden border-b border-[#edf0e9] px-6 py-5 print:block">
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#a17b43]">Wanderlist itinerary</p>
+            <h1 className="mt-1 font-serif text-2xl font-semibold text-[#183f35]">{trip.name}</h1>
+            <p className="mt-1 text-xs text-[#718075]">
+              {trip.startDate && trip.endDate
+                ? `${trip.startDate} – ${trip.endDate}`
+                : `Travel year: ${trip.year}`}
+            </p>
+          </div>
           <div className="flex flex-col gap-3 border-b border-[#edf0e9] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
               <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
@@ -391,17 +574,215 @@ function TripDetailsPage() {
               </p>
             </div>
 
-            {!isEditingItinerary && parsedItinerary.length > 0 && (
+            <div className="no-print flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setIsEditingItinerary(true)}
-                className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-[#d5e2d5] bg-[#f7faf5] px-4 py-2.5 text-xs font-semibold text-[#43674e] transition hover:border-[#a9c2ad] hover:bg-[#eff6ed] sm:self-center"
+                onClick={() => {
+                  setShowGenerationOptions((open) => !open);
+                  setIsEditingItinerary(false);
+                  setGenerationError(null);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#245a49]"
               >
-                <span aria-hidden="true">✎</span>
-                Edit itinerary
+                ✦ {parsedItinerary.length > 0 ? "Regenerate with AI" : "Generate with AI"}
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditingItinerary((editing) => !editing);
+                  setShowGenerationOptions(false);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d5e2d5] bg-[#f7faf5] px-4 py-2.5 text-xs font-semibold text-[#43674e] transition hover:border-[#a9c2ad] hover:bg-[#eff6ed]"
+              >
+                {isEditingItinerary ? "Close paste editor" : parsedItinerary.length > 0 ? "Paste / edit text" : "Paste itinerary"}
+              </button>
+              {parsedItinerary.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center justify-center rounded-full border border-[#e5e9df] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#61776a] transition hover:bg-[#f7faf5]"
+                >
+                  Print / save PDF
+                </button>
+              )}
+            </div>
           </div>
+
+          {showGenerationOptions && (
+            <div className="no-print border-b border-[#edf0e9] bg-[#fbfcf9] p-5 sm:p-6">
+              <div className="mb-4">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a17b43]">
+                  Build your trip plan
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Generate a day-wise itinerary and an indicative budget in one AI request.
+                </p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Start date</span>
+                  <input
+                    type="date"
+                    value={generationStartDate}
+                    max={generationEndDate || undefined}
+                    onChange={(event) => setGenerationStartDate(event.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">End date</span>
+                  <input
+                    type="date"
+                    value={generationEndDate}
+                    min={generationStartDate || undefined}
+                    onChange={(event) => setGenerationEndDate(event.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Travellers</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={travellers}
+                    onChange={(event) => setTravellers(Math.max(1, Math.min(10, Number(event.target.value) || 1)))}
+                    className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Travel style</span>
+                  <select
+                    value={travelStyle}
+                    onChange={(event) => setTravelStyle(event.target.value as typeof travelStyle)}
+                    className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+                  >
+                    <option value="budget">Budget-friendly</option>
+                    <option value="mid-range">Mid-range</option>
+                    <option value="comfortable">Comfortable</option>
+                  </select>
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Daily pace</span>
+                  <select
+                    value={dailyPace}
+                    onChange={(event) => setDailyPace(event.target.value as typeof dailyPace)}
+                    className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
+                  >
+                    <option value="relaxed">Relaxed — fewer stops, more free time</option>
+                    <option value="balanced">Balanced — a comfortable mix</option>
+                    <option value="packed">Packed — make the most of each day</option>
+                  </select>
+                </label>
+              </div>
+
+              <p className="mt-3 text-[10px] leading-5 text-[#98a397]">
+                Based on {tripDestinations.map((destination) => destination.title).join(", ") || "your selected destinations"}. Budget estimates are approximate, in INR, and exclude international flights and visa fees.
+              </p>
+
+              {generationError && (
+                <p role="alert" className="mt-3 rounded-xl border border-[#f0deda] bg-[#fff8f6] px-3 py-2.5 text-xs leading-5 text-[#9b5c55]">
+                  {generationError}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowGenerationOptions(false)}
+                  disabled={isGeneratingItinerary}
+                  className="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-500 transition hover:bg-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleGenerateItinerary()}
+                  disabled={isGeneratingItinerary || tripDestinations.length === 0 || !generationStartDate || !generationEndDate}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#245a49] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {isGeneratingItinerary ? (
+                    <>
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+                      Generating…
+                    </>
+                  ) : (
+                    "Generate itinerary & budget"
+                  )}
+                </button>
+              </div>
+              {isGeneratingItinerary && (
+                <p role="status" className="mt-3 text-right text-[10px] text-[#819083]">
+                  This may take a little while. Your current itinerary will be replaced when the new one is ready.
+                </p>
+              )}
+            </div>
+          )}
+
+          {trip.budget && (
+            <div className="border-b border-[#edf0e9] bg-[#fffefa] p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a17b43]">
+                    Estimated trip budget
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#819083]">
+                    Approximate AI estimate · {trip.budget.travellers} {trip.budget.travellers === 1 ? "traveller" : "travellers"} · {trip.budget.currency}
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#e5eadf] bg-[#f4f8f1] px-3 py-1.5 text-[10px] font-semibold text-[#58715e]">
+                  Excludes flights & visa
+                </span>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#e7ece4] bg-white p-3.5">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">Per person</p>
+                  <p className="mt-1 text-lg font-semibold tracking-tight text-[#183f35]">
+                    {formatBudgetRange(trip.budget.perPerson, trip.budget.currency)}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#e7ece4] bg-white p-3.5">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">Entire group</p>
+                  <p className="mt-1 text-lg font-semibold tracking-tight text-[#183f35]">
+                    {formatBudgetRange(trip.budget.groupTotal, trip.budget.currency)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {([
+                  ["Accommodation", "accommodation"],
+                  ["Food", "food"],
+                  ["Local transport", "transport"],
+                  ["Activities", "activities"],
+                  ["Miscellaneous", "miscellaneous"],
+                ] as const).map(([label, key]) => (
+                  <div key={key} className="flex items-center justify-between gap-3 text-xs">
+                    <span className="text-[#6f8073]">{label}</span>
+                    <span className="font-semibold tabular-nums text-[#40594a]">
+                      {formatBudgetRange(trip.budget!.categories[key], trip.budget!.currency)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {trip.budget.assumptions.length > 0 && (
+                <div className="mt-4 rounded-xl bg-[#f7f8f4] px-3.5 py-3">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8b998d]">Assumptions</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[10px] leading-4 text-[#819083]">
+                    {trip.budget.assumptions.map((assumption, index) => (
+                      <li key={index}>{assumption}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="mt-3 text-[9px] leading-4 text-[#9aa49a]">
+                Planning estimate only, not live prices or a booking quote. Verify accommodation, transport and activity costs before booking.
+              </p>
+            </div>
+          )}
 
           {isEditingItinerary ? (
             <div className="p-5 sm:p-6">
@@ -462,6 +843,7 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                     className={`animate-fade-up overflow-hidden rounded-[1.1rem] border ${theme.border} ${theme.card}`}
                     style={{ animationDelay: `${dayIndex * 55}ms` }}
                   >
+                    <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -472,7 +854,7 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                       }
                       aria-expanded={!isDayCollapsed}
                       aria-controls={`${day.id}-activities`}
-                      className={`flex w-full items-center gap-2.5 border-b border-black/[0.04] px-3.5 py-2.5 text-left transition-colors hover:brightness-[0.985] sm:px-4 ${theme.header}`}
+                      className={`flex min-w-0 flex-1 items-center gap-2.5 border-b border-black/[0.04] px-3.5 py-2.5 text-left transition-colors hover:brightness-[0.985] sm:px-4 ${theme.header}`}
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/85 font-serif text-xs font-semibold text-[#52705b] shadow-[0_1px_4px_rgba(24,63,53,0.05)]">
                         {dayIndex + 1}
@@ -506,40 +888,177 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                         </svg>
                       </span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingDayTitle({ dayId: day.id, title: day.title })}
+                      aria-label={`Edit title for ${day.label}`}
+                      title="Edit day title"
+                      className="no-print grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#e2e9df] bg-white text-[#829381] transition hover:border-[#b8cdb9] hover:bg-[#f8faf6] hover:text-[#315c45]"
+                    >
+                      ✎
+                    </button>
+                    </div>
+
+                    {editingDayTitle?.dayId === day.id && (
+                      <div className="no-print flex items-center gap-2 border-b border-black/[0.04] bg-white px-3 py-2.5">
+                        <input
+                          aria-label="Day title"
+                          value={editingDayTitle.title}
+                          onChange={(event) =>
+                            setEditingDayTitle({ ...editingDayTitle, title: event.target.value })
+                          }
+                          className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setEditingDayTitle(null)}
+                          className="rounded-full border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-500"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={saveDayTitle}
+                          disabled={!editingDayTitle.title.trim()}
+                          className="rounded-full bg-[#183f35] px-3 py-2 text-[10px] font-bold text-white disabled:opacity-40"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    )}
 
                     {!isDayCollapsed && (
                       <ul
                         id={`${day.id}-activities`}
                         className="divide-y divide-black/[0.035] px-3 py-1 sm:px-4"
                       >
-                        {day.activities.map((activity, activityIndex) => (
-                          <li
-                            key={`${day.id}-activity-${activityIndex}`}
-                            className="animate-fade-up flex items-start gap-2.5 py-2 sm:gap-3"
-                            style={{ animationDelay: `${activityIndex * 25}ms` }}
-                          >
-                            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/90 text-sm shadow-[0_1px_4px_rgba(24,63,53,0.045)]">
-                              {activity.icon}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                {activity.time && (
-                                  <span className="text-[9px] font-semibold text-[#9a784b]">
-                                    {activity.time}
-                                  </span>
-                                )}
-                                <span className="text-[12px] font-medium leading-[1.35rem] text-[#40594a] sm:text-[13px]">
-                                  {activity.title}
-                                </span>
-                              </div>
-                              {activity.description && (
-                                <p className="mt-0.5 whitespace-pre-line text-[11px] leading-[1.25rem] text-[#829087]">
-                                  {activity.description}
-                                </p>
+                        {day.activities.map((activity, activityIndex) => {
+                          const isActivityEditing =
+                            editingActivity?.dayId === day.id &&
+                            editingActivity.activityId === activity.id;
+
+                          return (
+                            <li
+                              key={activity.id}
+                              className="animate-fade-up flex items-start gap-2.5 py-2 sm:gap-3"
+                              style={{ animationDelay: `${activityIndex * 25}ms` }}
+                            >
+                              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/90 text-sm shadow-[0_1px_4px_rgba(24,63,53,0.045)]">
+                                {activity.icon}
+                              </span>
+
+                              {isActivityEditing && editingActivity ? (
+                                <div className="min-w-0 flex-1 space-y-2 rounded-xl border border-[#dce7d9] bg-white p-3">
+                                  <input
+                                    aria-label="Activity time"
+                                    value={editingActivity.time}
+                                    onChange={(event) =>
+                                      setEditingActivity({ ...editingActivity, time: event.target.value })
+                                    }
+                                    placeholder="Time (optional)"
+                                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
+                                  />
+                                  <input
+                                    aria-label="Activity title"
+                                    value={editingActivity.title}
+                                    onChange={(event) =>
+                                      setEditingActivity({ ...editingActivity, title: event.target.value })
+                                    }
+                                    placeholder="Activity"
+                                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
+                                  />
+                                  <textarea
+                                    aria-label="Activity description"
+                                    value={editingActivity.description}
+                                    onChange={(event) =>
+                                      setEditingActivity({ ...editingActivity, description: event.target.value })
+                                    }
+                                    placeholder="Notes (optional)"
+                                    rows={2}
+                                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#8eae96]"
+                                  />
+                                  <div className="flex justify-end gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingActivity(null)}
+                                      className="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-semibold text-slate-500"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={saveActivityEdit}
+                                      disabled={!editingActivity.title.trim()}
+                                      className="rounded-full bg-[#183f35] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-40"
+                                    >
+                                      Save
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                      {activity.time && (
+                                        <span className="text-[9px] font-semibold text-[#9a784b]">
+                                          {activity.time}
+                                        </span>
+                                      )}
+                                      <span className="text-[12px] font-medium leading-[1.35rem] text-[#40594a] sm:text-[13px]">
+                                        {activity.title}
+                                      </span>
+                                    </div>
+                                    {activity.description && (
+                                      <p className="mt-0.5 whitespace-pre-line text-[11px] leading-[1.25rem] text-[#829087]">
+                                        {activity.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="no-print flex shrink-0 items-center gap-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => moveActivity(day.id, activityIndex, -1)}
+                                      disabled={activityIndex === 0}
+                                      aria-label={`Move ${activity.title} up`}
+                                      title="Move up"
+                                      className="grid h-7 w-7 place-items-center rounded-lg text-[#91a092] transition hover:bg-white hover:text-[#315c45] disabled:opacity-25"
+                                    >
+                                      ↑
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => moveActivity(day.id, activityIndex, 1)}
+                                      disabled={activityIndex === day.activities.length - 1}
+                                      aria-label={`Move ${activity.title} down`}
+                                      title="Move down"
+                                      className="grid h-7 w-7 place-items-center rounded-lg text-[#91a092] transition hover:bg-white hover:text-[#315c45] disabled:opacity-25"
+                                    >
+                                      ↓
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => beginActivityEdit(day, activity)}
+                                      aria-label={`Edit ${activity.title}`}
+                                      title="Edit activity"
+                                      className="grid h-7 w-7 place-items-center rounded-lg text-[#91a092] transition hover:bg-white hover:text-[#315c45]"
+                                    >
+                                      ✎
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => deleteActivity(day.id, activity.id)}
+                                      aria-label={`Remove ${activity.title}`}
+                                      title="Remove activity"
+                                      className="grid h-7 w-7 place-items-center rounded-lg text-[#b68a8a] transition hover:bg-[#fff1f1] hover:text-[#a34d4d]"
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                </>
                               )}
-                            </div>
-                          </li>
-                        ))}
+                            </li>
+                          );
+                        })}
                       </ul>
                     )}
                   </article>
@@ -555,23 +1074,30 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                 Your itinerary starts here
               </h3>
               <p className="mt-1 max-w-md text-xs leading-5 text-slate-400">
-                Paste your day-wise plan and we'll turn it into a lovely timeline
-                with highlights and activity icons.
+                Generate a day-by-day plan with AI, or paste an itinerary you already have.
               </p>
-              <button
-                type="button"
-                onClick={() => setIsEditingItinerary(true)}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#245a49]"
-              >
-                <span aria-hidden="true">+</span>
-                Paste itinerary
-              </button>
+              <div className="no-print mt-5 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowGenerationOptions(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#245a49]"
+                >
+                  ✦ Generate with AI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingItinerary(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#d5e2d5] bg-white px-5 py-2.5 text-xs font-semibold text-[#43674e] transition hover:bg-[#f7faf5]"
+                >
+                  Paste itinerary
+                </button>
+              </div>
             </div>
           )}
         </section>
 
         {isCompleted && (
-          <section className="mt-8 overflow-hidden rounded-[1.5rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
+          <section className="no-print mt-8 overflow-hidden rounded-[1.5rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
             <div className="flex flex-col gap-4 border-b border-[#edf0e9] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div>
                 <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
@@ -711,7 +1237,7 @@ Oct 26 (Mon) — Mt Fuji Day Trip
           </section>
         )}
 
-        <footer className="mt-14 border-t border-slate-200/80 pt-6 text-center text-xs text-slate-400">
+        <footer className="no-print mt-14 border-t border-slate-200/80 pt-6 text-center text-xs text-slate-400">
           A little more of your travel story, saved in Wanderlist.
         </footer>
       </div>

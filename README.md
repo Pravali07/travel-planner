@@ -14,14 +14,22 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 - Search by city or country.
 - Filter destinations by **All**, **Want to visit**, **Visited**, or **Unmarked**.
 - Sort destinations alphabetically.
+- Generate five concise destination highlights with Gemini AI.
+- Compare two countries with an AI-generated side-by-side travel summary.
 
 ### Organise your trips
 - Create trips and assign them a year.
 - Add multiple destinations to a trip.
+- Add optional start and end dates to a trip.
 - Add a new destination while creating or editing a trip.
 - Edit trip details and update trip status between planned and completed.
 - Browse completed and upcoming trips grouped by year.
 - Open an individual trip to view its destinations.
+- Generate a date-based, day-by-day itinerary with Gemini AI.
+- Get an estimated INR budget per person and for the full group in the same AI request.
+- Paste an existing itinerary and parse it into a day-wise timeline.
+- Edit day titles and individual activities, remove activities, and reorder them.
+- Print the itinerary or save it as a PDF through the browser.
 
 ### Create favourite collections
 - Create named collections for favourite destinations.
@@ -29,7 +37,7 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 - Edit and delete collections.
 
 ### Keep your data
-- Destination status, trips, and favourite collections are saved in the browser using `localStorage`.
+- Destination status, trips, structured itineraries, estimated budgets, and favourite collections are saved in the browser using `localStorage`.
 - Data currently stays in the browser where it was created; account-based cloud sync is not implemented yet.
 
 ## Tech Stack
@@ -122,11 +130,8 @@ travel-planner/
 
 Planned enhancements include:
 
-- AI-powered destination assistant
-- Destination prioritisation and drag-and-drop ordering
-- Day-by-day itinerary builder with PDF export
-- AI destination comparison
-- Backend, user authentication, and cloud sync
+- Permanent photo storage for trip memories
+- Backend database, user authentication, and cloud sync
 - Subscription and payment features
 
 ## License

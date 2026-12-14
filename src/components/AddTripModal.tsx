@@ -26,6 +26,8 @@ export const AddTripModal = ({
   const [year, setYear] = useState(
     String(trip?.year ?? new Date().getFullYear()),
   );
+  const [startDate, setStartDate] = useState(trip?.startDate ?? "");
+  const [endDate, setEndDate] = useState(trip?.endDate ?? "");
   const [status, setStatus] = useState<TripStatus>(
     trip?.status ?? "planned",
   );
@@ -124,17 +126,22 @@ export const AddTripModal = ({
       return;
     }
 
-    if (selectedDestinationIds.length === 0) {
-      return;
-    }
+    if (selectedDestinationIds.length === 0) return;
+    if (Boolean(startDate) !== Boolean(endDate)) return;
+    if (startDate && endDate && endDate < startDate) return;
 
+    const effectiveYear = startDate ? Number(startDate.slice(0, 4)) : parsedYear;
     const tripDetails: Omit<Trip, "id"> = {
       name: tripName.trim(),
-      year: parsedYear,
+      year: effectiveYear,
       status,
       destinationIds: selectedDestinationIds,
-      // Preserve any itinerary when the trip's basic details are edited.
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      // Preserve the itinerary and budget when basic trip details are edited.
       itineraryText: trip?.itineraryText ?? "",
+      itineraryDays: trip?.itineraryDays,
+      budget: trip?.budget,
     };
 
     if (trip && updateTrip) {
@@ -236,6 +243,43 @@ export const AddTripModal = ({
                 className={inputClassName}
               />
             </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="trip-start-date" className="block text-xs font-bold tracking-wide text-slate-700">
+                Start date <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                id="trip-start-date"
+                type="date"
+                value={startDate}
+                onChange={(event) => {
+                  setStartDate(event.target.value);
+                  if (event.target.value) setYear(event.target.value.slice(0, 4));
+                }}
+                max={endDate || undefined}
+                required={Boolean(endDate)}
+                className={inputClassName}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="trip-end-date" className="block text-xs font-bold tracking-wide text-slate-700">
+                End date <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                id="trip-end-date"
+                type="date"
+                value={endDate}
+                min={startDate || undefined}
+                required={Boolean(startDate)}
+                onChange={(event) => setEndDate(event.target.value)}
+                className={inputClassName}
+              />
+            </div>
+            <p className="text-[11px] leading-5 text-slate-400 sm:col-span-2">
+              Add your travel dates to generate a day-by-day AI itinerary.
+            </p>
           </div>
 
           <fieldset className="space-y-2">
