@@ -63,7 +63,7 @@ function DestinationCard({
 
   return (
     <article
-      className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#e5e9e1] bg-white shadow-[0_4px_20px_rgba(24,63,53,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.11)]"
+      className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#e5e9e1] bg-white shadow-[0_4px_20px_rgba(24,63,53,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.11)]"
       style={{ animationDelay: `${Math.min(index, 10) * 55}ms` }}
     >
       <div className="relative h-48 shrink-0 overflow-hidden bg-[#e8ede8] sm:h-52">
