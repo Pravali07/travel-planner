@@ -1,10 +1,12 @@
 # Wanderlist
 
-A personal travel bucket list and trip planner built with **React, TypeScript, Vite, and Tailwind CSS**. Save places you'd love to visit, keep track of the ones you've explored, and organise destinations into trips and collections.
+A personal travel bucket list and trip planner built with **React, TypeScript, Vite, Tailwind CSS, and Express**. Save places you'd love to visit, organise trips, generate AI-powered travel plans, and keep track of the places you've explored.
 
-## Live Demo
+## Live Application
 
-**Explore Wanderlist:** [https://wanderlist-tan.vercel.app/](https://wanderlist-tan.vercel.app/)
+- **Frontend:** [https://wanderlist-tan.vercel.app/](https://wanderlist-tan.vercel.app/)
+- **Backend API:** [https://wanderlist-backend.vercel.app/](https://wanderlist-backend.vercel.app/)
+- **API health check:** [https://wanderlist-backend.vercel.app/api/health](https://wanderlist-backend.vercel.app/api/health)
 
 ## Features
 
@@ -40,14 +42,41 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 - Destination status, trips, structured itineraries, estimated budgets, and favourite collections are saved in the browser using `localStorage`.
 - Data currently stays in the browser where it was created; account-based cloud sync is not implemented yet.
 
+## Architecture
+
+Wanderlist is deployed as two separate Vercel projects from this repository:
+
+| Application | Technology | Deployment |
+| --- | --- | --- |
+| Frontend | React, TypeScript, Vite | [wanderlist-tan.vercel.app](https://wanderlist-tan.vercel.app/) |
+| Backend API | Node.js, Express | [wanderlist-backend.vercel.app](https://wanderlist-backend.vercel.app/) |
+| AI provider | Google Gemini API | Called securely by the backend |
+
+The frontend sends AI requests to the Express API. The Gemini API key is stored as a backend environment variable and is not included in the frontend bundle.
+
+### API endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Check whether the API is running |
+| `POST` | `/api/ai/highlights` | Generate destination highlights |
+| `POST` | `/api/ai/compare` | Compare two countries |
+| `POST` | `/api/ai/itinerary` | Generate a day-by-day itinerary and estimated budget |
+
 ## Tech Stack
 
+### Frontend
 - **React 19** – Component-based UI
 - **TypeScript** – Static typing
 - **Vite** – Development server and build tooling
 - **Tailwind CSS v4** – Styling
 - **React Router v7** – Client-side routing
-- **Axios** – HTTP requests
+
+### Backend and AI
+- **Node.js** – JavaScript runtime
+- **Express 5** – API server
+- **Google Gemini API** – Destination highlights, country comparison, and itinerary generation
+- **Vercel** – Frontend and backend hosting
 
 ## Getting Started
 
@@ -55,6 +84,7 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 
 - Node.js
 - npm
+- A Google Gemini API key for AI features
 
 ### Installation
 
@@ -65,21 +95,43 @@ git clone https://github.com/Pravali07/travel-planner.git
 cd travel-planner
 ```
 
-Install dependencies:
+Install and run the frontend:
 
 ```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Vite will print the local development URL in the terminal (typically `http://localhost:5173`).
+Vite prints the local frontend URL in the terminal.
 
-### Build for production
+### Run the backend locally
+
+Open a second terminal:
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+The API runs at `http://localhost:3001` by default.
+
+Create a `server/.env` file for the backend settings:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_gemini_model
+```
+
+Create a `.env.local` file in the repository root for the frontend API URL:
+
+```env
+VITE_API_BASE_URL=http://localhost:3001
+```
+
+Keep API keys and other secrets in environment files or your hosting provider's environment settings. Do not commit them to Git.
+
+### Build the frontend
 
 ```bash
 npm run build
@@ -97,6 +149,45 @@ Run a TypeScript check:
 npx tsc --noEmit
 ```
 
+## Production Deployment
+
+The frontend and backend are separate Vercel projects. Deployments are performed manually through the Vercel CLI; Git pushes do not automatically deploy the frontend.
+
+### Frontend
+
+Run from the repository root, which is linked to the frontend Vercel project:
+
+```bash
+vercel --prod
+```
+
+Set this production environment variable in the frontend Vercel project:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | `https://wanderlist-backend.vercel.app` |
+
+### Backend
+
+Run from the `server` directory, which is linked to the backend Vercel project:
+
+```bash
+cd server
+vercel --prod
+```
+
+Configure these production environment variables in the backend Vercel project:
+
+| Variable | Purpose |
+| --- | --- |
+| `GEMINI_API_KEY` | Gemini API key; keep this value secret |
+| `GEMINI_MODEL` | Gemini model identifier |
+| `FRONTEND_URL` | Production frontend origin, used for CORS |
+
+The backend CORS configuration must allow the production frontend origin. After changing environment variables, redeploy the corresponding project for the changes to take effect.
+
+Running `vercel` without `--prod` creates a Preview deployment. Use `vercel --prod` when you are ready to update Production.
+
 ## Application Routes
 
 | Route | Description |
@@ -111,18 +202,22 @@ npx tsc --noEmit
 travel-planner/
 ├── public/
 │   └── images/
+├── server/
+│   ├── index.js       # Express API and Gemini integrations
+│   └── package.json   # Backend dependencies and scripts
 ├── src/
-│   ├── components/   # Reusable UI components and modals
-│   ├── data/         # Destination data and types
-│   ├── hooks/        # Destination, trip, and collection hooks
-│   ├── pages/        # Bucket list and trip details pages
-│   ├── types/        # Trip and collection types
-│   ├── App.tsx       # Destination discovery page
+│   ├── components/    # Reusable UI components and modals
+│   ├── data/          # Destination data and types
+│   ├── hooks/         # Destination, trip, and collection hooks
+│   ├── pages/         # Bucket list and trip details pages
+│   ├── services/      # Frontend API services
+│   ├── types/         # Trip and collection types
+│   ├── App.tsx        # Destination discovery page
 │   ├── index.css
-│   └── main.tsx      # App entry point and routes
+│   └── main.tsx       # App entry point and routes
 ├── index.html
 ├── package.json
-├── tsconfig.json
+├── vercel.json
 └── vite.config.ts
 ```
 
