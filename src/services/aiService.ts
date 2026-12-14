@@ -6,9 +6,11 @@ interface DestinationHighlightsResponse {
   error?: string;
 }
 
+import type { CountryComparisonResult } from "../types/ai";
+
 interface ComparisonResponse {
   success: boolean;
-  result: string[];
+  result: CountryComparisonResult;
   error?: string;
 }
 export const fetchDestinationHighlights = async (
@@ -34,7 +36,7 @@ export const fetchDestinationHighlights = async (
 export const compareCountries = async (
   country1: string,
   country2: string,
-): Promise<string[]> => {
+): Promise<CountryComparisonResult> => {
   const response = await fetch(`${API_BASE_URL}/api/ai/compare`, {
     method: "POST",
     headers: {

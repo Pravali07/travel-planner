@@ -1,7 +1,4 @@
-import { useCallback, useState } from "react";
 import type { Destination } from "../data/destinations";
-import DestinationHighlightsModal from "./DestinationHighlightsModal";
-import { fetchDestinationHighlights } from "../services/aiService";
 
 type DestinationCardProps = {
   destination: Destination;
@@ -11,6 +8,7 @@ type DestinationCardProps = {
     status: "visited" | "wishlist" | "none",
   ) => void;
   onDelete: () => void;
+  onExploreWithAI: (destination: Destination) => void;
 };
 
 function DestinationCard({
@@ -18,57 +16,12 @@ function DestinationCard({
   index,
   updateDestinationStatus,
   onDelete,
+  onExploreWithAI,
 }: DestinationCardProps) {
   const isWishlisted = destination.status === "wishlist";
   const isVisited = destination.status === "visited";
 
-  const [highlights, setHighlights] = useState<string[]>([]);
-  const [isHighlightsOpen, setIsHighlightsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const closeHighlights = useCallback(() => {
-    setIsHighlightsOpen(false);
-  }, []);
-
-  const loadHighlights = async () => {
-    setIsHighlightsOpen(true);
-
-    // Reuse the result when the modal is opened again.
-    if (highlights.length > 0 || isLoading) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const result = await fetchDestinationHighlights(
-        destination.title,
-        destination.country,
-      );
-      setHighlights(result);
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Something went wrong. Please try again.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGenerateHighlights = () => {
-    void loadHighlights();
-  };
-
-  const handleRetryHighlights = () => {
-    setError(null);
-    setHighlights([]);
-    void loadHighlights();
-  };
-
   return (
-    <>
     <article
       className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#e5e9e1] bg-white shadow-[0_4px_20px_rgba(24,63,53,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.11)]"
       style={{ animationDelay: `${Math.min(index, 10) * 55}ms` }}
@@ -243,9 +196,7 @@ function DestinationCard({
         <div className="mt-3 border-t border-[#eff1ec] pt-3">
           <button
             type="button"
-            onClick={handleGenerateHighlights}
-            disabled={isLoading}
-            aria-haspopup="dialog"
+            onClick={() => onExploreWithAI(destination)}
             className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#e4ebdf] bg-[#f5f8f2] px-3 py-2.5 text-left transition-all duration-200 hover:border-[#d4e1d1] hover:bg-[#edf4e9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] focus-visible:ring-offset-2 disabled:cursor-wait"
           >
             <span className="flex min-w-0 items-center gap-2.5">
@@ -272,59 +223,33 @@ function DestinationCard({
               </span>
               <span className="min-w-0">
                 <span className="block text-xs font-bold text-[#315c45]">
-                  {isLoading
-                    ? "Finding highlights..."
-                    : highlights.length > 0
-                      ? "View highlights"
-                      : "Explore with AI"}
+                  Explore with AI
                 </span>
                 <span className="mt-0.5 block truncate text-[10px] font-medium text-[#829381]">
-                  {isLoading
-                    ? "A little inspiration is on its way"
-                    : "Get 5 quick ideas for your visit"}
+                  Get 5 quick ideas for your visit
                 </span>
               </span>
             </span>
 
-            {isLoading ? (
-              <span
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#cbd9c8] border-t-[#527b5c]"
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              className="h-4 w-4 shrink-0 text-[#6d8b70]"
+            >
+              <path
+                d="M6 14 14 6M7 6h7v7"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            ) : (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                fill="none"
-                className={`h-4 w-4 shrink-0 text-[#6d8b70] transition-transform duration-200 ${
-                  isHighlightsOpen ? "rotate-180" : ""
-                }`}
-              >
-                <path
-                  d="m5 7.5 5 5 5-5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
+            </svg>
           </button>
 
         </div>
       </div>
     </article>
-    {isHighlightsOpen && (
-      <DestinationHighlightsModal
-        destination={destination}
-        highlights={highlights}
-        isLoading={isLoading}
-        error={error}
-        onClose={closeHighlights}
-        onRetry={handleRetryHighlights}
-      />
-    )}
-    </>
   );
 }
 

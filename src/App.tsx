@@ -1,11 +1,14 @@
 import DestinationCard from "./components/DestinationCard";
 import { AddNewDestinationButton } from "./components/AddDestinationButton";
 import { DestinationFilters } from "./components/DestinationFilters";
-import type { DestinationFilter, DestinationSort } from "./data/destinations";
-import { useState, useEffect } from "react";
+import type { Destination, DestinationFilter, DestinationSort } from "./data/destinations";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import BrandLogo from "./components/BrandLogo";
 import { useDestinationContext } from "./context/DestinationContext";
+import CountryComparisonSection from "./components/CountryComparisonSection";
+import DestinationHighlightsPanel from "./components/DestinationHighlightsPanel";
+import { fetchDestinationHighlights } from "./services/aiService";
 
 function App() {
   const {
@@ -23,6 +26,69 @@ function App() {
     id: number;
     title: string;
   } | null>(null);
+
+  const [activeHighlightDestination, setActiveHighlightDestination] =
+    useState<Destination | null>(null);
+  const [highlightsByDestination, setHighlightsByDestination] = useState<
+    Record<number, string[]>
+  >({});
+  const [isHighlightsLoading, setIsHighlightsLoading] = useState(false);
+  const [highlightsError, setHighlightsError] = useState<string | null>(null);
+  const highlightsRequestId = useRef(0);
+
+  const handleExploreWithAI = async (
+    destination: Destination,
+    forceRefresh = false,
+  ) => {
+    const requestId = ++highlightsRequestId.current;
+    setActiveHighlightDestination(destination);
+    setHighlightsError(null);
+
+    const cachedHighlights = highlightsByDestination[destination.id];
+    if (!forceRefresh && cachedHighlights?.length) {
+      setIsHighlightsLoading(false);
+      return;
+    }
+
+    setIsHighlightsLoading(true);
+    try {
+      const result = await fetchDestinationHighlights(
+        destination.title,
+        destination.country,
+      );
+      if (requestId === highlightsRequestId.current) {
+        setHighlightsByDestination((current) => ({
+          ...current,
+          [destination.id]: result,
+        }));
+      }
+    } catch (requestError) {
+      if (requestId === highlightsRequestId.current) {
+        setHighlightsError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Something went wrong. Please try again.",
+        );
+      }
+    } finally {
+      if (requestId === highlightsRequestId.current) {
+        setIsHighlightsLoading(false);
+      }
+    }
+  };
+
+  const closeHighlights = () => {
+    highlightsRequestId.current += 1;
+    setActiveHighlightDestination(null);
+    setIsHighlightsLoading(false);
+    setHighlightsError(null);
+  };
+
+  const retryHighlights = () => {
+    if (activeHighlightDestination) {
+      void handleExploreWithAI(activeHighlightDestination, true);
+    }
+  };
 
   const clearFilters = () => {
     setSelectedFilter("all");
@@ -260,6 +326,8 @@ function App() {
           </div>
         </section>
 
+        <CountryComparisonSection destinations={destinations} />
+
         <section id="destinations" className="scroll-mt-8 pt-14 sm:pt-16">
           <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="animate-fade-up">
@@ -299,6 +367,17 @@ function App() {
             onClearFilters={clearFilters}
           />
 
+          {activeHighlightDestination && (
+            <DestinationHighlightsPanel
+              destination={activeHighlightDestination}
+              highlights={highlightsByDestination[activeHighlightDestination.id] ?? []}
+              isLoading={isHighlightsLoading}
+              error={highlightsError}
+              onClose={closeHighlights}
+              onRetry={retryHighlights}
+            />
+          )}
+
           {sortedDestinations.length > 0 ? (
             <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {sortedDestinations.map((destination, index) => (
@@ -312,6 +391,7 @@ function App() {
                   onDelete={() =>
                     handleDeleteDestination(destination.id, destination.title)
                   }
+                  onExploreWithAI={handleExploreWithAI}
                 />
               ))}
             </div>
