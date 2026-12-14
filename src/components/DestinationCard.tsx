@@ -1,4 +1,6 @@
 import type { Destination } from "../data/destinations";
+import { useState } from "react";
+import { fetchDestinationHighlights } from "../services/aiService";
 
 type DestinationCardProps = {
   destination: Destination;
@@ -18,6 +20,31 @@ function DestinationCard({
 }: DestinationCardProps) {
   const isWishlisted = destination.status === "wishlist";
   const isVisited = destination.status === "visited";
+
+  const [highlights, setHighlights] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGenerateHighlights = async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await fetchDestinationHighlights(
+        destination.title,
+        destination.country,
+      );
+      setHighlights(result);
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <article
@@ -51,7 +78,13 @@ function DestinationCard({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <circle cx="8" cy="6.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+            <circle
+              cx="8"
+              cy="6.5"
+              r="1.5"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
           </svg>
           {destination.country}
         </span>
@@ -91,8 +124,6 @@ function DestinationCard({
             />
           </svg>
         </button>
-
-
       </div>
 
       <div className="flex min-h-[88px] items-center justify-between gap-3 px-4 py-4 sm:px-5">
@@ -171,6 +202,19 @@ function DestinationCard({
           </button>
         </div>
       </div>
+      <button onClick={handleGenerateHighlights} disabled={isLoading}>
+        {isLoading ? "Generating..." : "Explore with AI"}
+      </button>
+
+      {error && <p>{error}</p>}
+
+      {highlights.length > 0 && (
+        <ul>
+          {highlights.map((highlight, index) => (
+            <li key={index}>{highlight}</li>
+          ))}
+        </ul>
+      )}
     </article>
   );
 }
