@@ -6,9 +6,14 @@ const app = express();
 
 const PORT = process.env.PORT || 3001;
 
+const allowedOrigins = [
+  "http://localhost:5174",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: "http://localhost:5174",
+    origin: allowedOrigins,
   }),
 );
 
@@ -295,9 +300,12 @@ app.post("/api/ai/itinerary", async (req, res) => {
   } = req.body ?? {};
 
   const isValidDate = (value) => {
-    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+      return false;
     const date = new Date(`${value}T00:00:00.000Z`);
-    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    return (
+      !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+    );
   };
 
   if (!isValidDate(startDate) || !isValidDate(endDate) || endDate < startDate) {
@@ -335,7 +343,11 @@ app.post("/api/ai/itinerary", async (req, res) => {
   }
 
   const travellerCount = Number(travellers);
-  if (!Number.isInteger(travellerCount) || travellerCount < 1 || travellerCount > 10) {
+  if (
+    !Number.isInteger(travellerCount) ||
+    travellerCount < 1 ||
+    travellerCount > 10
+  ) {
     return res.status(400).json({
       error: "Travellers must be between 1 and 10.",
     });
@@ -362,7 +374,10 @@ app.post("/api/ai/itinerary", async (req, res) => {
   });
 
   const destinationList = destinations
-    .map((destination, index) => `${index + 1}. ${destination.title.trim()}, ${destination.country.trim()}`)
+    .map(
+      (destination, index) =>
+        `${index + 1}. ${destination.title.trim()}, ${destination.country.trim()}`,
+    )
     .join("\n");
 
   const prompt = `
@@ -490,7 +505,9 @@ BUDGET RULES
 
     const days = generated.days.map((day, dayIndex) => {
       const dayItem = day && typeof day === "object" ? day : {};
-      const activities = Array.isArray(dayItem.activities) ? dayItem.activities : [];
+      const activities = Array.isArray(dayItem.activities)
+        ? dayItem.activities
+        : [];
       return {
         id: `day-${dayIndex + 1}`,
         label: `Day ${dayIndex + 1}`,
@@ -514,7 +531,10 @@ BUDGET RULES
               : "";
           return {
             id: `day-${dayIndex + 1}-activity-${activityIndex + 1}`,
-            time: typeof item.time === "string" ? item.time.trim().slice(0, 40) : "",
+            time:
+              typeof item.time === "string"
+                ? item.time.trim().slice(0, 40)
+                : "",
             title,
             description,
             category,
@@ -541,7 +561,12 @@ BUDGET RULES
     const normaliseRange = (range) => {
       const min = Number(range?.min);
       const max = Number(range?.max);
-      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < 0) {
+      if (
+        !Number.isFinite(min) ||
+        !Number.isFinite(max) ||
+        min < 0 ||
+        max < 0
+      ) {
         return { min: 0, max: 0 };
       }
       return {
@@ -563,7 +588,8 @@ BUDGET RULES
 
     if (perPerson.max <= 0) {
       return res.status(502).json({
-        error: "Gemini could not produce a usable budget estimate. Please try again.",
+        error:
+          "Gemini could not produce a usable budget estimate. Please try again.",
       });
     }
 
@@ -597,9 +623,10 @@ BUDGET RULES
   } catch (error) {
     console.error("Itinerary generation failed:", error);
     return res.status(500).json({
-      error: error instanceof SyntaxError
-        ? "Gemini returned an invalid itinerary. Please try again."
-        : "Unable to generate the itinerary. Please try again.",
+      error:
+        error instanceof SyntaxError
+          ? "Gemini returned an invalid itinerary. Please try again."
+          : "Unable to generate the itinerary. Please try again.",
     });
   }
 });
