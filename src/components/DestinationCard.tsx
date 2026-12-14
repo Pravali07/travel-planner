@@ -26,12 +26,7 @@ function DestinationCard({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleGenerateHighlights = async () => {
-    if (isHighlightsOpen) {
-      setIsHighlightsOpen(false);
-      return;
-    }
-
+  const loadHighlights = async () => {
     setIsHighlightsOpen(true);
 
     // Reuse the result when the user opens the highlights again.
@@ -55,6 +50,15 @@ function DestinationCard({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGenerateHighlights = () => {
+    if (isHighlightsOpen) {
+      setIsHighlightsOpen(false);
+      return;
+    }
+
+    void loadHighlights();
   };
 
   return (
@@ -335,10 +339,7 @@ function DestinationCard({
                   <p className="text-xs leading-5 text-[#a45d5d]">{error}</p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsHighlightsOpen(false);
-                      void handleGenerateHighlights();
-                    }}
+                    onClick={() => void loadHighlights()}
                     className="mt-2 text-xs font-bold text-[#527b5c] underline decoration-[#b8cbb4] underline-offset-4 transition hover:text-[#315c45]"
                   >
                     Try again
