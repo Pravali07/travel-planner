@@ -28,7 +28,17 @@ export function FavouriteCollectionModal({
 
   useEffect(() => {
     const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -38,6 +48,8 @@ export function FavouriteCollectionModal({
 
     return () => {
       document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.paddingRight = previousBodyPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
@@ -56,7 +68,9 @@ export function FavouriteCollectionModal({
 
     const collectionDetails = {
       name: name.trim(),
-      destinationIds: selectedDestinationIds,
+      destinationIds: selectedDestinationIds.filter((id) =>
+        destinations.some((destination) => destination.id === id),
+      ),
     };
 
     if (collection && updateCollection) {
@@ -68,10 +82,17 @@ export function FavouriteCollectionModal({
     onClose();
   };
 
+  const validSelectedCount = selectedDestinationIds.filter((id) =>
+    destinations.some((destination) => destination.id === id),
+  ).length;
+
   const filteredDestinations = destinations.filter((destination) => {
     const query = search.trim().toLowerCase();
+    const isAvailable = destination.status === "wishlist" ||
+      selectedDestinationIds.includes(destination.id);
+
     return (
-      destination.status === "wishlist" &&
+      isAvailable &&
       (destination.title.toLowerCase().includes(query) ||
         destination.country.toLowerCase().includes(query))
     );
@@ -153,7 +174,7 @@ export function FavouriteCollectionModal({
                 </p>
               </div>
               <span className="rounded-full bg-[#f7f4ec] px-3 py-1.5 text-[10px] font-bold text-[#92713e]">
-                {selectedDestinationIds.length} selected
+                {validSelectedCount} selected
               </span>
             </div>
 

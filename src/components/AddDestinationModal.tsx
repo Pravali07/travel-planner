@@ -30,12 +30,19 @@ function AddDestinationModal({
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
       document.body.style.paddingRight = originalBodyPaddingRight;
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [onClose]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -162,7 +169,7 @@ function AddDestinationModal({
             </label>
             <input
               id="destination-image"
-              type="text"
+              type="url"
               placeholder="Paste an image URL"
               value={imageUrl}
               onChange={(event) => setImageUrl(event.target.value)}

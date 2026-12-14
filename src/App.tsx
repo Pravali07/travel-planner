@@ -27,6 +27,7 @@ function App() {
   const clearFilters = () => {
     setSelectedFilter("all");
     setSearchTerm("");
+    setSelectedSort("default");
   };
 
   const handleDeleteDestination = (id: number, title: string) => {
@@ -141,12 +142,29 @@ function App() {
             </Link>
           </div>
 
-          <a
-            href="#destinations"
-            className="rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-950/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-lg md:hidden"
-          >
-            Explore
-          </a>
+          <div className="flex items-center gap-2 md:hidden">
+            <a
+              href="#destinations"
+              className="rounded-full border border-[#dce5dc] bg-white px-3 py-2 text-[11px] font-semibold text-[#315c45] shadow-sm transition hover:border-[#c6d8c8] hover:bg-[#f4f8f2]"
+            >
+              Explore
+            </a>
+            <Link
+              to="/bucket-list"
+              aria-label="Your bucket list"
+              title="Your bucket list"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#dce5dc] bg-[#edf3e9] text-[#183f35] shadow-sm transition hover:border-[#c6d8c8] hover:bg-[#e4eee2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96]"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path
+                  d="M5 3.75h10a.75.75 0 0 1 .75.75v12l-5.75-3.25L4.25 16.5v-12A.75.75 0 0 1 5 3.75Z"
+                  stroke="currentColor"
+                  strokeWidth="1.45"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
         </header>
 
         <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-[#183f35] shadow-[0_24px_70px_rgba(24,63,53,0.16)]">
@@ -201,7 +219,7 @@ function App() {
                 </div>
                 <div className="mt-6 flex items-end gap-3">
                   <span className="text-6xl font-semibold leading-none tracking-[-0.07em] text-white">
-                    {String(sortedDestinations.length).padStart(2, "0")}
+                    {String(destinations.length).padStart(2, "0")}
                   </span>
                   <span className="pb-1 text-sm leading-5 text-white/65">
                     places to
@@ -281,21 +299,51 @@ function App() {
             onClearFilters={clearFilters}
           />
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {sortedDestinations.map((destination, index) => (
-              <DestinationCard
-                key={destination.id}
-                destination={destination}
-                index={index}
-                updateDestinationStatus={(id, status) => {
-                  updateDestinationStatus(id, status);
-                }}
-                onDelete={() =>
-                  handleDeleteDestination(destination.id, destination.title)
-                }
-              />
-            ))}
-          </div>
+          {sortedDestinations.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {sortedDestinations.map((destination, index) => (
+                <DestinationCard
+                  key={destination.id}
+                  destination={destination}
+                  index={index}
+                  updateDestinationStatus={(id, status) => {
+                    updateDestinationStatus(id, status);
+                  }}
+                  onDelete={() =>
+                    handleDeleteDestination(destination.id, destination.title)
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <div
+              role="status"
+              className="rounded-[1.5rem] border border-dashed border-[#d6dfd5] bg-white/75 px-6 py-12 text-center"
+            >
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#f1f6ef] text-2xl text-[#6b8b70]">
+                {destinations.length > 0 ? "⌕" : "✦"}
+              </span>
+              <h3 className="mt-4 font-serif text-xl font-semibold text-[#183f35]">
+                {destinations.length > 0
+                  ? "No destinations found"
+                  : "Your destination list is empty"}
+              </h3>
+              <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-400">
+                {destinations.length > 0
+                  ? "Try a different search or change your filters to see more places."
+                  : "Add a destination above to start collecting places for your next adventure."}
+              </p>
+              {destinations.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-4 rounded-full border border-[#cbd9ce] bg-white px-4 py-2 text-xs font-semibold text-[#315c45] transition hover:bg-[#f1f6f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96]"
+                >
+                  Clear all filters
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">
