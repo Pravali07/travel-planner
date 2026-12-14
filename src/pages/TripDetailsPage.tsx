@@ -835,7 +835,7 @@ Oct 26 (Mon) — Mt Fuji Day Trip
             <div className="space-y-3 p-4 sm:p-5">
               {parsedItinerary.map((day, dayIndex) => {
                 const theme = dayThemes[dayIndex % dayThemes.length];
-                const isDayCollapsed = Boolean(collapsedDays[day.id]);
+                const isDayCollapsed = collapsedDays[day.id] ?? true;
 
                 return (
                   <article
@@ -849,7 +849,7 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                       onClick={() =>
                         setCollapsedDays((previous) => ({
                           ...previous,
-                          [day.id]: !previous[day.id],
+                          [day.id]: !(previous[day.id] ?? true),
                         }))
                       }
                       aria-expanded={!isDayCollapsed}

@@ -40,8 +40,8 @@ function BucketListPage() {
     useState<FavouriteCollection | null>(null);
   const [showAllCompletedTrips, setShowAllCompletedTrips] = useState(false);
   const [showAllUpcomingTrips, setShowAllUpcomingTrips] = useState(false);
-  const [isCompletedTripsOpen, setIsCompletedTripsOpen] = useState(true);
-  const [isUpcomingTripsOpen, setIsUpcomingTripsOpen] = useState(true);
+  const [isCompletedTripsOpen, setIsCompletedTripsOpen] = useState(false);
+  const [isUpcomingTripsOpen, setIsUpcomingTripsOpen] = useState(false);
 
   const completedTrips = trips.filter((trip) => trip.status === "completed");
   const upcomingTrips = trips.filter((trip) => trip.status === "planned");
