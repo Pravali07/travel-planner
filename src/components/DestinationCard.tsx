@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Destination } from "../data/destinations";
+import DestinationHighlightsModal from "./DestinationHighlightsModal";
 import { fetchDestinationHighlights } from "../services/aiService";
 
 type DestinationCardProps = {
@@ -26,10 +27,14 @@ function DestinationCard({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const closeHighlights = useCallback(() => {
+    setIsHighlightsOpen(false);
+  }, []);
+
   const loadHighlights = async () => {
     setIsHighlightsOpen(true);
 
-    // Reuse the result when the user opens the highlights again.
+    // Reuse the result when the modal is opened again.
     if (highlights.length > 0 || isLoading) return;
 
     setIsLoading(true);
@@ -53,15 +58,17 @@ function DestinationCard({
   };
 
   const handleGenerateHighlights = () => {
-    if (isHighlightsOpen) {
-      setIsHighlightsOpen(false);
-      return;
-    }
+    void loadHighlights();
+  };
 
+  const handleRetryHighlights = () => {
+    setError(null);
+    setHighlights([]);
     void loadHighlights();
   };
 
   return (
+    <>
     <article
       className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#e5e9e1] bg-white shadow-[0_4px_20px_rgba(24,63,53,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#cbd9ce] hover:shadow-[0_18px_38px_rgba(24,63,53,0.11)]"
       style={{ animationDelay: `${Math.min(index, 10) * 55}ms` }}
@@ -238,8 +245,7 @@ function DestinationCard({
             type="button"
             onClick={handleGenerateHighlights}
             disabled={isLoading}
-            aria-expanded={isHighlightsOpen}
-            aria-controls={`destination-highlights-${destination.id}`}
+            aria-haspopup="dialog"
             className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#e4ebdf] bg-[#f5f8f2] px-3 py-2.5 text-left transition-all duration-200 hover:border-[#d4e1d1] hover:bg-[#edf4e9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] focus-visible:ring-offset-2 disabled:cursor-wait"
           >
             <span className="flex min-w-0 items-center gap-2.5">
@@ -268,11 +274,9 @@ function DestinationCard({
                 <span className="block text-xs font-bold text-[#315c45]">
                   {isLoading
                     ? "Finding highlights..."
-                    : isHighlightsOpen
-                      ? "Hide highlights"
-                      : highlights.length > 0
-                        ? "Explore this destination"
-                        : "Explore with AI"}
+                    : highlights.length > 0
+                      ? "View highlights"
+                      : "Explore with AI"}
                 </span>
                 <span className="mt-0.5 block truncate text-[10px] font-medium text-[#829381]">
                   {isLoading
@@ -307,69 +311,20 @@ function DestinationCard({
             )}
           </button>
 
-          {isHighlightsOpen && (
-            <section
-              id={`destination-highlights-${destination.id}`}
-              aria-label={`${destination.title} highlights`}
-              aria-live="polite"
-              className="mt-3 rounded-2xl border border-[#e9ede5] bg-[#fbfcf9] p-3.5"
-            >
-              <div className="mb-3 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#739477]" />
-                <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#66816a]">
-                  Worth exploring
-                </h4>
-              </div>
-
-              {isLoading ? (
-                <div className="space-y-3" aria-label="Loading highlights">
-                  {[0, 1, 2, 3].map((item) => (
-                    <div key={item} className="flex items-center gap-2.5">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d7e2d3]" />
-                      <span
-                        className={`h-2 rounded-full bg-[#e9eee5] ${
-                          item === 1 ? "w-4/5" : "w-full"
-                        } animate-pulse`}
-                      />
-                    </div>
-                  ))}
-                </div>
-              ) : error ? (
-                <div role="alert">
-                  <p className="text-xs leading-5 text-[#a45d5d]">{error}</p>
-                  <button
-                    type="button"
-                    onClick={() => void loadHighlights()}
-                    className="mt-2 text-xs font-bold text-[#527b5c] underline decoration-[#b8cbb4] underline-offset-4 transition hover:text-[#315c45]"
-                  >
-                    Try again
-                  </button>
-                </div>
-              ) : highlights.length > 0 ? (
-                <ul className="space-y-2.5">
-                  {highlights.map((highlight, highlightIndex) => (
-                    <li
-                      key={`${destination.id}-highlight-${highlightIndex}`}
-                      className="flex items-start gap-2.5 text-xs leading-[1.55] text-[#53665a]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#8aa58a]"
-                      />
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs leading-5 text-slate-500">
-                  No highlights are available right now. Please try again.
-                </p>
-              )}
-            </section>
-          )}
         </div>
       </div>
     </article>
+    {isHighlightsOpen && (
+      <DestinationHighlightsModal
+        destination={destination}
+        highlights={highlights}
+        isLoading={isLoading}
+        error={error}
+        onClose={closeHighlights}
+        onRetry={handleRetryHighlights}
+      />
+    )}
+    </>
   );
 }
 
