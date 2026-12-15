@@ -15,9 +15,11 @@ import type {
   Trip,
   BudgetRange,
 } from "../types/trips";
+import { getTripPhotos } from "../services/photoStorage";
 
 type PhotoPreview = {
-  file: File;
+  id?: string;
+  fileName: string;
   previewUrl: string;
 };
 
@@ -28,13 +30,19 @@ function TripDetailsPage() {
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const [itineraryDraft, setItineraryDraft] = useState("");
   const [isEditingItinerary, setIsEditingItinerary] = useState(false);
-  const [collapsedDays, setCollapsedDays] = useState<Record<string, boolean>>({});
+  const [collapsedDays, setCollapsedDays] = useState<Record<string, boolean>>(
+    {},
+  );
   const [showGenerationOptions, setShowGenerationOptions] = useState(false);
   const [generationStartDate, setGenerationStartDate] = useState("");
   const [generationEndDate, setGenerationEndDate] = useState("");
   const [travellers, setTravellers] = useState(2);
-  const [travelStyle, setTravelStyle] = useState<"budget" | "mid-range" | "comfortable">("mid-range");
-  const [dailyPace, setDailyPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
+  const [travelStyle, setTravelStyle] = useState<
+    "budget" | "mid-range" | "comfortable"
+  >("mid-range");
+  const [dailyPace, setDailyPace] = useState<"relaxed" | "balanced" | "packed">(
+    "balanced",
+  );
   const [isGeneratingItinerary, setIsGeneratingItinerary] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [editingActivity, setEditingActivity] = useState<{
@@ -61,10 +69,11 @@ function TripDetailsPage() {
   const mainTripPhoto = photos[0]?.previewUrl ?? tripDestinations[0]?.imageUrl;
   const mainPhotoLabel = photos[0]
     ? "A trip moment"
-    : tripDestinations[0]?.title ?? "Trip snapshots";
-  const collageDestinations = photos.length > 0
-    ? tripDestinations.slice(0, 4)
-    : tripDestinations.slice(1, 5);
+    : (tripDestinations[0]?.title ?? "Trip snapshots");
+  const collageDestinations =
+    photos.length > 0
+      ? tripDestinations.slice(0, 4)
+      : tripDestinations.slice(1, 5);
   const collagePositions = [
     "-left-1 top-1 -rotate-6",
     "right-0 top-0 rotate-6",
@@ -76,7 +85,7 @@ function TripDetailsPage() {
     const selectedFiles = Array.from(event.target.files ?? []);
 
     const newPhotos = selectedFiles.map((file) => ({
-      file,
+      fileName: file.name,
       previewUrl: URL.createObjectURL(file),
     }));
 
@@ -106,14 +115,48 @@ function TripDetailsPage() {
 
   // Keep preview URLs alive while the component is mounted; release them on unmount.
   useEffect(() => {
+    let isCurrent = true;
+
+    const loadPhotos = async () => {
+      if (!trip) return;
+
+      setPhotos([]);
+
+      try {
+        const storedPhotos = await getTripPhotos(trip.id);
+
+        const previews = storedPhotos.map((photo) => ({
+          id: photo.id,
+          fileName: photo.fileName,
+          previewUrl: URL.createObjectURL(photo.blob),
+        }));
+
+        // The user may have navigated to another trip
+        // while the photos were loading.
+        if (!isCurrent) {
+          previews.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+          return;
+        }
+
+        photosRef.current = previews;
+        setPhotos(previews);
+      } catch (error) {
+        console.error("Unable to load trip photos:", error);
+      }
+    };
+
+    void loadPhotos();
+
     return () => {
+      isCurrent = false;
+
       photosRef.current.forEach((photo) =>
         URL.revokeObjectURL(photo.previewUrl),
       );
+
       photosRef.current = [];
     };
-  }, []);
-
+  }, [trip?.id]);
 
   useEffect(() => {
     setItineraryDraft(trip?.itineraryText ?? "");
@@ -206,9 +249,12 @@ function TripDetailsPage() {
 
     const start = new Date(`${generationStartDate}T00:00:00Z`);
     const end = new Date(`${generationEndDate}T00:00:00Z`);
-    const dayCount = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+    const dayCount =
+      Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
     if (dayCount > 14) {
-      setGenerationError("For now, AI itinerary generation supports trips up to 14 days.");
+      setGenerationError(
+        "For now, AI itinerary generation supports trips up to 14 days.",
+      );
       return;
     }
 
@@ -218,7 +264,10 @@ function TripDetailsPage() {
       const result = await generateTripItinerary({
         startDate: generationStartDate,
         endDate: generationEndDate,
-        destinations: tripDestinations.map(({ title, country }) => ({ title, country })),
+        destinations: tripDestinations.map(({ title, country }) => ({
+          title,
+          country,
+        })),
         travellers,
         travelStyle,
         pace: dailyPace,
@@ -259,7 +308,10 @@ function TripDetailsPage() {
     setEditingDayTitle(null);
   };
 
-  const beginActivityEdit = (day: ItineraryDay, activity: ItineraryActivity) => {
+  const beginActivityEdit = (
+    day: ItineraryDay,
+    activity: ItineraryActivity,
+  ) => {
     setEditingActivity({
       dayId: day.id,
       activityId: activity.id,
@@ -293,16 +345,27 @@ function TripDetailsPage() {
   };
 
   const deleteActivity = (dayId: string, activityId: string) => {
-    const updatedDays = parsedItinerary.map((day) =>
-      day.id === dayId
-        ? { ...day, activities: day.activities.filter((activity) => activity.id !== activityId) }
-        : day,
-    ).filter((day) => day.activities.length > 0);
+    const updatedDays = parsedItinerary
+      .map((day) =>
+        day.id === dayId
+          ? {
+              ...day,
+              activities: day.activities.filter(
+                (activity) => activity.id !== activityId,
+              ),
+            }
+          : day,
+      )
+      .filter((day) => day.activities.length > 0);
     saveItineraryDays(updatedDays);
     setEditingActivity(null);
   };
 
-  const moveActivity = (dayId: string, activityIndex: number, offset: -1 | 1) => {
+  const moveActivity = (
+    dayId: string,
+    activityIndex: number,
+    offset: -1 | 1,
+  ) => {
     const updatedDays = parsedItinerary.map((day) => {
       if (day.id !== dayId) return day;
       const targetIndex = activityIndex + offset;
@@ -542,10 +605,17 @@ function TripDetailsPage() {
           </section>
         )}
 
-        <section id="trip-itinerary-print" className="mt-8 overflow-hidden rounded-[1.6rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]">
+        <section
+          id="trip-itinerary-print"
+          className="mt-8 overflow-hidden rounded-[1.6rem] border border-[#e5e9df] bg-white shadow-[0_6px_24px_rgba(24,63,53,0.04)]"
+        >
           <div className="hidden border-b border-[#edf0e9] px-6 py-5 print:block">
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#a17b43]">Wanderlist itinerary</p>
-            <h1 className="mt-1 font-serif text-2xl font-semibold text-[#183f35]">{trip.name}</h1>
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#a17b43]">
+              Wanderlist itinerary
+            </p>
+            <h1 className="mt-1 font-serif text-2xl font-semibold text-[#183f35]">
+              {trip.name}
+            </h1>
             <p className="mt-1 text-xs text-[#718075]">
               {trip.startDate && trip.endDate
                 ? `${trip.startDate} – ${trip.endDate}`
@@ -555,7 +625,9 @@ function TripDetailsPage() {
           <div className="flex flex-col gap-3 border-b border-[#edf0e9] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
               <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a17b43]">
-                {isCompleted ? "The story, day by day" : "Make the most of every day"}
+                {isCompleted
+                  ? "The story, day by day"
+                  : "Make the most of every day"}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]">
@@ -563,7 +635,8 @@ function TripDetailsPage() {
                 </h2>
                 {parsedItinerary.length > 0 && (
                   <span className="rounded-full bg-[#edf5eb] px-2.5 py-1 text-[10px] font-bold text-[#52705b]">
-                    {parsedItinerary.length} {parsedItinerary.length === 1 ? "day" : "days"}
+                    {parsedItinerary.length}{" "}
+                    {parsedItinerary.length === 1 ? "day" : "days"}
                   </span>
                 )}
               </div>
@@ -584,7 +657,10 @@ function TripDetailsPage() {
                 }}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#245a49]"
               >
-                ✦ {parsedItinerary.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                ✦{" "}
+                {parsedItinerary.length > 0
+                  ? "Regenerate with AI"
+                  : "Generate with AI"}
               </button>
               <button
                 type="button"
@@ -594,7 +670,11 @@ function TripDetailsPage() {
                 }}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d5e2d5] bg-[#f7faf5] px-4 py-2.5 text-xs font-semibold text-[#43674e] transition hover:border-[#a9c2ad] hover:bg-[#eff6ed]"
               >
-                {isEditingItinerary ? "Close paste editor" : parsedItinerary.length > 0 ? "Paste / edit text" : "Paste itinerary"}
+                {isEditingItinerary
+                  ? "Close paste editor"
+                  : parsedItinerary.length > 0
+                    ? "Paste / edit text"
+                    : "Paste itinerary"}
               </button>
               {parsedItinerary.length > 0 && (
                 <button
@@ -615,47 +695,69 @@ function TripDetailsPage() {
                   Build your trip plan
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Generate a day-wise itinerary and an indicative budget in one AI request.
+                  Generate a day-wise itinerary and an indicative budget in one
+                  AI request.
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Start date</span>
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">
+                    Start date
+                  </span>
                   <input
                     type="date"
                     value={generationStartDate}
                     max={generationEndDate || undefined}
-                    onChange={(event) => setGenerationStartDate(event.target.value)}
+                    onChange={(event) =>
+                      setGenerationStartDate(event.target.value)
+                    }
                     className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">End date</span>
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">
+                    End date
+                  </span>
                   <input
                     type="date"
                     value={generationEndDate}
                     min={generationStartDate || undefined}
-                    onChange={(event) => setGenerationEndDate(event.target.value)}
+                    onChange={(event) =>
+                      setGenerationEndDate(event.target.value)
+                    }
                     className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Travellers</span>
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">
+                    Travellers
+                  </span>
                   <input
                     type="number"
                     min={1}
                     max={10}
                     value={travellers}
-                    onChange={(event) => setTravellers(Math.max(1, Math.min(10, Number(event.target.value) || 1)))}
+                    onChange={(event) =>
+                      setTravellers(
+                        Math.max(
+                          1,
+                          Math.min(10, Number(event.target.value) || 1),
+                        ),
+                      )
+                    }
                     className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Travel style</span>
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">
+                    Travel style
+                  </span>
                   <select
                     value={travelStyle}
-                    onChange={(event) => setTravelStyle(event.target.value as typeof travelStyle)}
+                    onChange={(event) =>
+                      setTravelStyle(event.target.value as typeof travelStyle)
+                    }
                     className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
                   >
                     <option value="budget">Budget-friendly</option>
@@ -664,25 +766,43 @@ function TripDetailsPage() {
                   </select>
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">Daily pace</span>
+                  <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#809083]">
+                    Daily pace
+                  </span>
                   <select
                     value={dailyPace}
-                    onChange={(event) => setDailyPace(event.target.value as typeof dailyPace)}
+                    onChange={(event) =>
+                      setDailyPace(event.target.value as typeof dailyPace)
+                    }
                     className="h-10 w-full rounded-xl border border-[#dfe7dc] bg-white px-3 text-xs text-[#315443] outline-none focus:border-[#8eaa91] focus:ring-2 focus:ring-[#dce9d8]"
                   >
-                    <option value="relaxed">Relaxed — fewer stops, more free time</option>
-                    <option value="balanced">Balanced — a comfortable mix</option>
-                    <option value="packed">Packed — make the most of each day</option>
+                    <option value="relaxed">
+                      Relaxed — fewer stops, more free time
+                    </option>
+                    <option value="balanced">
+                      Balanced — a comfortable mix
+                    </option>
+                    <option value="packed">
+                      Packed — make the most of each day
+                    </option>
                   </select>
                 </label>
               </div>
 
               <p className="mt-3 text-[10px] leading-5 text-[#98a397]">
-                Based on {tripDestinations.map((destination) => destination.title).join(", ") || "your selected destinations"}. Budget estimates are approximate, in INR, and exclude international flights and visa fees.
+                Based on{" "}
+                {tripDestinations
+                  .map((destination) => destination.title)
+                  .join(", ") || "your selected destinations"}
+                . Budget estimates are approximate, in INR, and exclude
+                international flights and visa fees.
               </p>
 
               {generationError && (
-                <p role="alert" className="mt-3 rounded-xl border border-[#f0deda] bg-[#fff8f6] px-3 py-2.5 text-xs leading-5 text-[#9b5c55]">
+                <p
+                  role="alert"
+                  className="mt-3 rounded-xl border border-[#f0deda] bg-[#fff8f6] px-3 py-2.5 text-xs leading-5 text-[#9b5c55]"
+                >
                   {generationError}
                 </p>
               )}
@@ -699,7 +819,12 @@ function TripDetailsPage() {
                 <button
                   type="button"
                   onClick={() => void handleGenerateItinerary()}
-                  disabled={isGeneratingItinerary || tripDestinations.length === 0 || !generationStartDate || !generationEndDate}
+                  disabled={
+                    isGeneratingItinerary ||
+                    tripDestinations.length === 0 ||
+                    !generationStartDate ||
+                    !generationEndDate
+                  }
                   className="inline-flex items-center gap-2 rounded-full bg-[#183f35] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#245a49] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {isGeneratingItinerary ? (
@@ -713,8 +838,12 @@ function TripDetailsPage() {
                 </button>
               </div>
               {isGeneratingItinerary && (
-                <p role="status" className="mt-3 text-right text-[10px] text-[#819083]">
-                  This may take a little while. Your current itinerary will be replaced when the new one is ready.
+                <p
+                  role="status"
+                  className="mt-3 text-right text-[10px] text-[#819083]"
+                >
+                  This may take a little while. Your current itinerary will be
+                  replaced when the new one is ready.
                 </p>
               )}
             </div>
@@ -728,7 +857,9 @@ function TripDetailsPage() {
                     Estimated trip budget
                   </p>
                   <p className="mt-1 text-[11px] text-[#819083]">
-                    Approximate AI estimate · {trip.budget.travellers} {trip.budget.travellers === 1 ? "traveller" : "travellers"} · {trip.budget.currency}
+                    Approximate AI estimate · {trip.budget.travellers}{" "}
+                    {trip.budget.travellers === 1 ? "traveller" : "travellers"}{" "}
+                    · {trip.budget.currency}
                   </p>
                 </div>
                 <span className="rounded-full border border-[#e5eadf] bg-[#f4f8f1] px-3 py-1.5 text-[10px] font-semibold text-[#58715e]">
@@ -738,31 +869,49 @@ function TripDetailsPage() {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[#e7ece4] bg-white p-3.5">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">Per person</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">
+                    Per person
+                  </p>
                   <p className="mt-1 text-lg font-semibold tracking-tight text-[#183f35]">
-                    {formatBudgetRange(trip.budget.perPerson, trip.budget.currency)}
+                    {formatBudgetRange(
+                      trip.budget.perPerson,
+                      trip.budget.currency,
+                    )}
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#e7ece4] bg-white p-3.5">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">Entire group</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8b998d]">
+                    Entire group
+                  </p>
                   <p className="mt-1 text-lg font-semibold tracking-tight text-[#183f35]">
-                    {formatBudgetRange(trip.budget.groupTotal, trip.budget.currency)}
+                    {formatBudgetRange(
+                      trip.budget.groupTotal,
+                      trip.budget.currency,
+                    )}
                   </p>
                 </div>
               </div>
 
               <div className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {([
-                  ["Accommodation", "accommodation"],
-                  ["Food", "food"],
-                  ["Local transport", "transport"],
-                  ["Activities", "activities"],
-                  ["Miscellaneous", "miscellaneous"],
-                ] as const).map(([label, key]) => (
-                  <div key={key} className="flex items-center justify-between gap-3 text-xs">
+                {(
+                  [
+                    ["Accommodation", "accommodation"],
+                    ["Food", "food"],
+                    ["Local transport", "transport"],
+                    ["Activities", "activities"],
+                    ["Miscellaneous", "miscellaneous"],
+                  ] as const
+                ).map(([label, key]) => (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-3 text-xs"
+                  >
                     <span className="text-[#6f8073]">{label}</span>
                     <span className="font-semibold tabular-nums text-[#40594a]">
-                      {formatBudgetRange(trip.budget!.categories[key], trip.budget!.currency)}
+                      {formatBudgetRange(
+                        trip.budget!.categories[key],
+                        trip.budget!.currency,
+                      )}
                     </span>
                   </div>
                 ))}
@@ -770,7 +919,9 @@ function TripDetailsPage() {
 
               {trip.budget.assumptions.length > 0 && (
                 <div className="mt-4 rounded-xl bg-[#f7f8f4] px-3.5 py-3">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8b998d]">Assumptions</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8b998d]">
+                    Assumptions
+                  </p>
                   <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[10px] leading-4 text-[#819083]">
                     {trip.budget.assumptions.map((assumption, index) => (
                       <li key={index}>{assumption}</li>
@@ -779,7 +930,9 @@ function TripDetailsPage() {
                 </div>
               )}
               <p className="mt-3 text-[9px] leading-4 text-[#9aa49a]">
-                Planning estimate only, not live prices or a booking quote. Verify accommodation, transport and activity costs before booking.
+                Planning estimate only, not live prices or a booking quote.
+                Verify accommodation, transport and activity costs before
+                booking.
               </p>
             </div>
           )}
@@ -809,8 +962,9 @@ Oct 26 (Mon) — Mt Fuji Day Trip
               />
               <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[11px] leading-5 text-slate-400">
-                  Date headings, bullet points and time labels are supported. Longer notes
-                  after an em dash are kept as activity descriptions.
+                  Date headings, bullet points and time labels are supported.
+                  Longer notes after an em dash are kept as activity
+                  descriptions.
                 </p>
                 <div className="flex shrink-0 items-center gap-2">
                   <button
@@ -844,59 +998,71 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                     style={{ animationDelay: `${dayIndex * 55}ms` }}
                   >
                     <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCollapsedDays((previous) => ({
-                          ...previous,
-                          [day.id]: !(previous[day.id] ?? true),
-                        }))
-                      }
-                      aria-expanded={!isDayCollapsed}
-                      aria-controls={`${day.id}-activities`}
-                      className={`flex min-w-0 flex-1 items-center gap-2.5 border-b border-black/[0.04] px-3.5 py-2.5 text-left transition-colors hover:brightness-[0.985] sm:px-4 ${theme.header}`}
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/85 font-serif text-xs font-semibold text-[#52705b] shadow-[0_1px_4px_rgba(24,63,53,0.05)]">
-                        {dayIndex + 1}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[8px] font-extrabold uppercase tracking-[0.16em] text-[#a17b43]">
-                          {day.label}
-                        </span>
-                        <span className="block truncate font-serif text-base font-semibold tracking-[-0.02em] text-[#183f35]">
-                          {day.title}
-                        </span>
-                      </span>
-                      <span className="ml-auto shrink-0 rounded-full bg-white/75 px-2 py-1 text-[9px] font-semibold text-[#718578]">
-                        {day.activities.length} {day.activities.length === 1 ? "activity" : "activities"}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={
-                          "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/70 text-[#52705b] transition-transform duration-300 " +
-                          (isDayCollapsed ? "rotate-0" : "rotate-180")
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedDays((previous) => ({
+                            ...previous,
+                            [day.id]: !(previous[day.id] ?? true),
+                          }))
                         }
+                        aria-expanded={!isDayCollapsed}
+                        aria-controls={`${day.id}-activities`}
+                        className={`flex min-w-0 flex-1 items-center gap-2.5 border-b border-black/[0.04] px-3.5 py-2.5 text-left transition-colors hover:brightness-[0.985] sm:px-4 ${theme.header}`}
                       >
-                        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                          <path
-                            d="m5 7.5 5 5 5-5"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingDayTitle({ dayId: day.id, title: day.title })}
-                      aria-label={`Edit title for ${day.label}`}
-                      title="Edit day title"
-                      className="no-print grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#e2e9df] bg-white text-[#829381] transition hover:border-[#b8cdb9] hover:bg-[#f8faf6] hover:text-[#315c45]"
-                    >
-                      ✎
-                    </button>
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/85 font-serif text-xs font-semibold text-[#52705b] shadow-[0_1px_4px_rgba(24,63,53,0.05)]">
+                          {dayIndex + 1}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[8px] font-extrabold uppercase tracking-[0.16em] text-[#a17b43]">
+                            {day.label}
+                          </span>
+                          <span className="block truncate font-serif text-base font-semibold tracking-[-0.02em] text-[#183f35]">
+                            {day.title}
+                          </span>
+                        </span>
+                        <span className="ml-auto shrink-0 rounded-full bg-white/75 px-2 py-1 text-[9px] font-semibold text-[#718578]">
+                          {day.activities.length}{" "}
+                          {day.activities.length === 1
+                            ? "activity"
+                            : "activities"}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={
+                            "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/70 text-[#52705b] transition-transform duration-300 " +
+                            (isDayCollapsed ? "rotate-0" : "rotate-180")
+                          }
+                        >
+                          <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              d="m5 7.5 5 5 5-5"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingDayTitle({
+                            dayId: day.id,
+                            title: day.title,
+                          })
+                        }
+                        aria-label={`Edit title for ${day.label}`}
+                        title="Edit day title"
+                        className="no-print grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#e2e9df] bg-white text-[#829381] transition hover:border-[#b8cdb9] hover:bg-[#f8faf6] hover:text-[#315c45]"
+                      >
+                        ✎
+                      </button>
                     </div>
 
                     {editingDayTitle?.dayId === day.id && (
@@ -905,7 +1071,10 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                           aria-label="Day title"
                           value={editingDayTitle.title}
                           onChange={(event) =>
-                            setEditingDayTitle({ ...editingDayTitle, title: event.target.value })
+                            setEditingDayTitle({
+                              ...editingDayTitle,
+                              title: event.target.value,
+                            })
                           }
                           className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
                         />
@@ -941,7 +1110,9 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                             <li
                               key={activity.id}
                               className="animate-fade-up flex items-start gap-2.5 py-2 sm:gap-3"
-                              style={{ animationDelay: `${activityIndex * 25}ms` }}
+                              style={{
+                                animationDelay: `${activityIndex * 25}ms`,
+                              }}
                             >
                               <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/90 text-sm shadow-[0_1px_4px_rgba(24,63,53,0.045)]">
                                 {activity.icon}
@@ -953,7 +1124,10 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     aria-label="Activity time"
                                     value={editingActivity.time}
                                     onChange={(event) =>
-                                      setEditingActivity({ ...editingActivity, time: event.target.value })
+                                      setEditingActivity({
+                                        ...editingActivity,
+                                        time: event.target.value,
+                                      })
                                     }
                                     placeholder="Time (optional)"
                                     className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
@@ -962,7 +1136,10 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     aria-label="Activity title"
                                     value={editingActivity.title}
                                     onChange={(event) =>
-                                      setEditingActivity({ ...editingActivity, title: event.target.value })
+                                      setEditingActivity({
+                                        ...editingActivity,
+                                        title: event.target.value,
+                                      })
                                     }
                                     placeholder="Activity"
                                     className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#8eae96]"
@@ -971,7 +1148,10 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     aria-label="Activity description"
                                     value={editingActivity.description}
                                     onChange={(event) =>
-                                      setEditingActivity({ ...editingActivity, description: event.target.value })
+                                      setEditingActivity({
+                                        ...editingActivity,
+                                        description: event.target.value,
+                                      })
                                     }
                                     placeholder="Notes (optional)"
                                     rows={2}
@@ -1017,7 +1197,9 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                   <div className="no-print flex shrink-0 items-center gap-0.5">
                                     <button
                                       type="button"
-                                      onClick={() => moveActivity(day.id, activityIndex, -1)}
+                                      onClick={() =>
+                                        moveActivity(day.id, activityIndex, -1)
+                                      }
                                       disabled={activityIndex === 0}
                                       aria-label={`Move ${activity.title} up`}
                                       title="Move up"
@@ -1027,8 +1209,13 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => moveActivity(day.id, activityIndex, 1)}
-                                      disabled={activityIndex === day.activities.length - 1}
+                                      onClick={() =>
+                                        moveActivity(day.id, activityIndex, 1)
+                                      }
+                                      disabled={
+                                        activityIndex ===
+                                        day.activities.length - 1
+                                      }
                                       aria-label={`Move ${activity.title} down`}
                                       title="Move down"
                                       className="grid h-7 w-7 place-items-center rounded-lg text-[#91a092] transition hover:bg-white hover:text-[#315c45] disabled:opacity-25"
@@ -1037,7 +1224,9 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => beginActivityEdit(day, activity)}
+                                      onClick={() =>
+                                        beginActivityEdit(day, activity)
+                                      }
                                       aria-label={`Edit ${activity.title}`}
                                       title="Edit activity"
                                       className="grid h-7 w-7 place-items-center rounded-lg text-[#91a092] transition hover:bg-white hover:text-[#315c45]"
@@ -1046,7 +1235,9 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => deleteActivity(day.id, activity.id)}
+                                      onClick={() =>
+                                        deleteActivity(day.id, activity.id)
+                                      }
                                       aria-label={`Remove ${activity.title}`}
                                       title="Remove activity"
                                       className="grid h-7 w-7 place-items-center rounded-lg text-[#b68a8a] transition hover:bg-[#fff1f1] hover:text-[#a34d4d]"
@@ -1074,7 +1265,8 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                 Your itinerary starts here
               </h3>
               <p className="mt-1 max-w-md text-xs leading-5 text-slate-400">
-                Generate a day-by-day plan with AI, or paste an itinerary you already have.
+                Generate a day-by-day plan with AI, or paste an itinerary you
+                already have.
               </p>
               <div className="no-print mt-5 flex flex-wrap justify-center gap-2">
                 <button
@@ -1157,16 +1349,16 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                     >
                       <img
                         src={photo.previewUrl}
-                        alt={photo.file.name}
+                        alt={photo.fileName}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-[#102c25]/75 to-transparent px-3 pb-2 pt-6 text-[10px] font-medium text-white">
-                        {photo.file.name}
+                        {photo.fileName}
                       </div>
                       <button
                         type="button"
                         onClick={() => handleRemovePhoto(photo.previewUrl)}
-                        aria-label={`Remove ${photo.file.name}`}
+                        aria-label={`Remove ${photo.fileName}`}
                         title="Remove photo"
                         className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-white/70 bg-white/90 text-[#365b49] opacity-100 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#a34d4d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                       >
@@ -1231,7 +1423,8 @@ Oct 26 (Mon) — Mt Fuji Day Trip
               )}
 
               <p className="mt-4 text-center text-[10px] text-slate-400">
-                Photos are temporary previews for now. Permanent storage is our next step.
+                Photos are temporary previews for now. Permanent storage is our
+                next step.
               </p>
             </div>
           </section>
