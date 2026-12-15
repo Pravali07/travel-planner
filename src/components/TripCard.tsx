@@ -6,9 +6,10 @@ type TripCardProps = {
   trip: Trip;
   destinations: Destination[];
   onEdit: () => void;
+  onDelete: () => void;
 };
 
-function TripCard({ trip, destinations, onEdit }: TripCardProps) {
+function TripCard({ trip, destinations, onEdit, onDelete }: TripCardProps) {
   const tripDestinations = destinations.filter((destination) =>
     trip.destinationIds.includes(destination.id),
   );
@@ -111,17 +112,30 @@ function TripCard({ trip, destinations, onEdit }: TripCardProps) {
         >
           View trip →
         </Link>
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={`Edit ${trip.name}`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-[#52705b] transition hover:bg-[#f1f6f0] hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
-            <path d="m12.9 3.8 3.3 3.3M4 16l3.2-.7L16 6.5a1.9 1.9 0 0 0-2.7-2.7l-8.8 8.8L4 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          Edit
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${trip.name}`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-[#52705b] transition hover:bg-[#f1f6f0] hover:text-[#183f35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2]"
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
+              <path d="m12.9 3.8 3.3 3.3M4 16l3.2-.7L16 6.5a1.9 1.9 0 0 0-2.7-2.7l-8.8 8.8L4 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${trip.name} trip`}
+            title="Delete trip"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#b68a8a] transition hover:bg-[#fff1f1] hover:text-[#a34d4d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c56b80]"
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5.5 6m3 2.5v4.5m3-4.5v4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </article>
   );

@@ -30,6 +30,18 @@ a {
   text-decoration: none;
 }
 
+/* Keep interactive controls visually discoverable across the app. */
+button:not(:disabled):not(.cursor-default),
+a[href]:not([aria-disabled="true"]),
+label[for]:not([aria-disabled="true"]),
+[role="button"]:not([aria-disabled="true"]),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+select:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
 ::selection {
   color: #183f35;
   background: #f1d39e;

@@ -10,6 +10,7 @@ import TripCard from "../components/TripCard";
 import { useFavouriteCollectionsContext } from "../context/FavouriteCollectionContext";
 import { useDestinationContext } from "../context/DestinationContext";
 import { useTripsContext } from "../context/TripContext";
+import { deleteTripPhotos } from "../services/photoStorage";
 
 function groupTripsByYear(trips: Trip[]) {
   const groupedTrips = trips.reduce<Record<number, Trip[]>>((groups, trip) => {
@@ -25,7 +26,7 @@ function groupTripsByYear(trips: Trip[]) {
 
 function BucketListPage() {
   const { destinations, addDestination } = useDestinationContext();
-  const { trips, addTrip, updateTrip } = useTripsContext();
+  const { trips, addTrip, updateTrip, deleteTrip } = useTripsContext();
   const {
     collections,
     addCollection,
@@ -57,6 +58,25 @@ function BucketListPage() {
   const openEditTrip = (trip: Trip) => {
     setEditingTrip(trip);
     setIsTripModalOpen(true);
+  };
+
+  const handleDeleteTrip = async (trip: Trip) => {
+    const confirmed = window.confirm(
+      `Delete "${trip.name}"? This will also permanently delete its itinerary, budget and saved photo memories. Its destinations will remain in your list.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      // Keep the trip if photo cleanup fails, so its stored data is not orphaned.
+      await deleteTripPhotos(trip.id);
+      deleteTrip(trip.id);
+    } catch (error) {
+      console.error("Unable to delete trip:", error);
+      window.alert(
+        "We couldn't delete this trip. Please try again. Your trip has not been removed.",
+      );
+    }
   };
 
   const openCreateCollection = () => {
@@ -169,6 +189,7 @@ function BucketListPage() {
                             trip={trip}
                             destinations={destinations}
                             onEdit={() => openEditTrip(trip)}
+                            onDelete={() => void handleDeleteTrip(trip)}
                           />
                         ))}
                       </div>

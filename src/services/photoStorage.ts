@@ -154,3 +154,24 @@ export async function deleteTripPhoto(photoId: string): Promise<void> {
 
   await transactionDone;
 }
+
+
+// Delete every photo associated with a trip.
+export async function deleteTripPhotos(tripId: number): Promise<void> {
+  const database = await openPhotoDatabase();
+
+  const transaction = database.transaction(STORE_NAME, "readwrite");
+  const transactionDone = waitForTransaction(transaction);
+  const photoIndex = transaction.objectStore(STORE_NAME).index(TRIP_INDEX);
+  const request = photoIndex.openCursor(IDBKeyRange.only(tripId));
+
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+
+    cursor.delete();
+    cursor.continue();
+  };
+
+  await transactionDone;
+}

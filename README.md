@@ -32,6 +32,8 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 - Paste an existing itinerary and parse it into a day-wise timeline.
 - Edit day titles and individual activities, remove activities, and reorder them.
 - Print the itinerary or save it as a PDF through the browser.
+- Add photo memories to completed trips; images are stored in IndexedDB in the current browser.
+- Delete trips, including their saved photo memories.
 
 ### Create favourite collections
 - Create named collections for favourite destinations.
@@ -40,6 +42,7 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 
 ### Keep your data
 - Destination status, trips, structured itineraries, estimated budgets, and favourite collections are saved in the browser using `localStorage`.
+- Trip photo files are stored separately in IndexedDB and remain available in the same browser on the same device.
 - Data currently stays in the browser where it was created; account-based cloud sync is not implemented yet.
 
 ## Architecture
@@ -225,7 +228,6 @@ travel-planner/
 
 Planned enhancements include:
 
-- Permanent photo storage for trip memories
 - Backend database, user authentication, and cloud sync
 - Subscription and payment features
 

@@ -15,10 +15,14 @@ import type {
   Trip,
   BudgetRange,
 } from "../types/trips";
-import { getTripPhotos } from "../services/photoStorage";
+import {
+  deleteTripPhoto,
+  getTripPhotos,
+  saveTripPhoto,
+} from "../services/photoStorage";
 
 type PhotoPreview = {
-  id?: string;
+  id: string;
   fileName: string;
   previewUrl: string;
 };
@@ -28,6 +32,10 @@ function TripDetailsPage() {
   const { trips, updateTrip } = useTripsContext();
   const { destinations } = useDestinationContext();
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
+  const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
+  const [isSavingPhotos, setIsSavingPhotos] = useState(false);
+  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [itineraryDraft, setItineraryDraft] = useState("");
   const [isEditingItinerary, setIsEditingItinerary] = useState(false);
   const [collapsedDays, setCollapsedDays] = useState<Record<string, boolean>>(
@@ -57,6 +65,7 @@ function TripDetailsPage() {
     title: string;
   } | null>(null);
   const photosRef = useRef<PhotoPreview[]>([]);
+  const activePhotoTripIdRef = useRef<number | null>(null);
 
   const parsedTripId = Number(tripId);
   const trip = trips.find((item) => item.id === parsedTripId);
@@ -81,58 +90,115 @@ function TripDetailsPage() {
     "bottom-0 right-0 -rotate-6",
   ];
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files ?? []);
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const selectedFiles = Array.from(input.files ?? []);
+    input.value = "";
 
-    const newPhotos = selectedFiles.map((file) => ({
-      fileName: file.name,
-      previewUrl: URL.createObjectURL(file),
-    }));
+    const currentTrip = trip;
+    if (!currentTrip || selectedFiles.length === 0) return;
 
-    // Add new selections without replacing photos that are already in the gallery.
-    const updatedPhotos = [...photosRef.current, ...newPhotos];
-    photosRef.current = updatedPhotos;
-    setPhotos(updatedPhotos);
+    const imageFiles = selectedFiles.filter((file) =>
+      file.type.startsWith("image/"),
+    );
 
-    // Allow the same file to be selected again later if needed.
-    event.target.value = "";
+    if (imageFiles.length !== selectedFiles.length) {
+      setPhotoError("Only image files can be added to your photo memories.");
+    } else {
+      setPhotoError(null);
+    }
+
+    if (imageFiles.length === 0) return;
+
+    setIsSavingPhotos(true);
+
+    try {
+      for (const file of imageFiles) {
+        const storedPhoto = await saveTripPhoto(currentTrip.id, file);
+        const newPhoto: PhotoPreview = {
+          id: storedPhoto.id,
+          fileName: storedPhoto.fileName,
+          previewUrl: URL.createObjectURL(storedPhoto.blob),
+        };
+
+        // If the user navigated away, the photo is still saved for this trip.
+        // Its preview will be loaded when they return to that trip.
+        if (activePhotoTripIdRef.current === currentTrip.id) {
+          const updatedPhotos = [...photosRef.current, newPhoto];
+          photosRef.current = updatedPhotos;
+          setPhotos(updatedPhotos);
+        } else {
+          URL.revokeObjectURL(newPhoto.previewUrl);
+        }
+      }
+    } catch (error) {
+      console.error("Unable to save trip photo:", error);
+      setPhotoError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save one or more photos. Please try again.",
+      );
+    } finally {
+      if (activePhotoTripIdRef.current === currentTrip.id) {
+        setIsSavingPhotos(false);
+      }
+    }
   };
 
-  const handleRemovePhoto = (previewUrl: string) => {
+  const handleRemovePhoto = async (photoId: string) => {
     const photoToRemove = photosRef.current.find(
-      (photo) => photo.previewUrl === previewUrl,
+      (photo) => photo.id === photoId,
     );
-    if (!photoToRemove) return;
+    const currentTripId = trip?.id;
 
-    URL.revokeObjectURL(photoToRemove.previewUrl);
+    if (!photoToRemove || currentTripId === undefined) return;
 
-    const updatedPhotos = photosRef.current.filter(
-      (photo) => photo.previewUrl !== previewUrl,
-    );
-    photosRef.current = updatedPhotos;
-    setPhotos(updatedPhotos);
+    setDeletingPhotoId(photoId);
+    setPhotoError(null);
+
+    try {
+      await deleteTripPhoto(photoId);
+
+      if (activePhotoTripIdRef.current === currentTripId) {
+        URL.revokeObjectURL(photoToRemove.previewUrl);
+
+        const updatedPhotos = photosRef.current.filter(
+          (photo) => photo.id !== photoId,
+        );
+        photosRef.current = updatedPhotos;
+        setPhotos(updatedPhotos);
+      }
+    } catch (error) {
+      console.error("Unable to delete trip photo:", error);
+      if (activePhotoTripIdRef.current === currentTripId) {
+        setPhotoError("Unable to delete this photo. Please try again.");
+      }
+    } finally {
+      setDeletingPhotoId(null);
+    }
   };
 
-  // Keep preview URLs alive while the component is mounted; release them on unmount.
+  // Load saved photos when opening a trip and release preview URLs when leaving it.
   useEffect(() => {
     let isCurrent = true;
+    activePhotoTripIdRef.current = trip?.id ?? null;
+    setPhotos([]);
+    setPhotoError(null);
+    setIsLoadingPhotos(Boolean(trip));
+    setIsSavingPhotos(false);
 
     const loadPhotos = async () => {
       if (!trip) return;
 
-      setPhotos([]);
-
       try {
         const storedPhotos = await getTripPhotos(trip.id);
-
         const previews = storedPhotos.map((photo) => ({
           id: photo.id,
           fileName: photo.fileName,
           previewUrl: URL.createObjectURL(photo.blob),
         }));
 
-        // The user may have navigated to another trip
-        // while the photos were loading.
+        // The user may have navigated to another trip while photos were loading.
         if (!isCurrent) {
           previews.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
           return;
@@ -142,6 +208,11 @@ function TripDetailsPage() {
         setPhotos(previews);
       } catch (error) {
         console.error("Unable to load trip photos:", error);
+        if (isCurrent) {
+          setPhotoError("Unable to load saved photos. Please refresh and try again.");
+        }
+      } finally {
+        if (isCurrent) setIsLoadingPhotos(false);
       }
     };
 
@@ -149,11 +220,13 @@ function TripDetailsPage() {
 
     return () => {
       isCurrent = false;
+      if (activePhotoTripIdRef.current === trip?.id) {
+        activePhotoTripIdRef.current = null;
+      }
 
       photosRef.current.forEach((photo) =>
         URL.revokeObjectURL(photo.previewUrl),
       );
-
       photosRef.current = [];
     };
   }, [trip?.id]);
@@ -1312,7 +1385,8 @@ Oct 26 (Mon) — Mt Fuji Day Trip
 
               <label
                 htmlFor="trip-photo-upload"
-                className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-md focus-within:ring-2 focus-within:ring-[#9bb9a2] focus-within:ring-offset-2 sm:self-center"
+                aria-disabled={isLoadingPhotos || isSavingPhotos}
+                className={`inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#183f35] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#245a49] hover:shadow-md focus-within:ring-2 focus-within:ring-[#9bb9a2] focus-within:ring-offset-2 sm:self-center ${isLoadingPhotos || isSavingPhotos ? "cursor-wait opacity-70" : "cursor-pointer"}`}
               >
                 <svg
                   aria-hidden="true"
@@ -1327,24 +1401,30 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                     strokeLinecap="round"
                   />
                 </svg>
-                Add photos
+                {isSavingPhotos ? "Saving photos..." : isLoadingPhotos ? "Loading photos..." : "Add photos"}
               </label>
               <input
                 id="trip-photo-upload"
                 type="file"
                 accept="image/*"
                 multiple
+                disabled={isLoadingPhotos || isSavingPhotos}
                 onChange={handleFileChange}
                 className="sr-only"
               />
             </div>
 
             <div className="p-5 sm:p-6">
+              {photoError && (
+                <p role="alert" className="mb-4 rounded-xl border border-[#f0d5d5] bg-[#fff6f6] px-3 py-2 text-xs text-[#9b4e4e]">
+                  {photoError}
+                </p>
+              )}
               {photos.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {photos.map((photo) => (
                     <figure
-                      key={photo.previewUrl}
+                      key={photo.id}
                       className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#e9ece5] bg-[#f3f5f0]"
                     >
                       <img
@@ -1357,7 +1437,8 @@ Oct 26 (Mon) — Mt Fuji Day Trip
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleRemovePhoto(photo.previewUrl)}
+                        onClick={() => void handleRemovePhoto(photo.id)}
+                        disabled={deletingPhotoId === photo.id}
                         aria-label={`Remove ${photo.fileName}`}
                         title="Remove photo"
                         className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-white/70 bg-white/90 text-[#365b49] opacity-100 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#a34d4d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bb9a2] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
@@ -1423,8 +1504,8 @@ Oct 26 (Mon) — Mt Fuji Day Trip
               )}
 
               <p className="mt-4 text-center text-[10px] text-slate-400">
-                Photos are temporary previews for now. Permanent storage is our
-                next step.
+                Photos are saved in this browser on this device and remain available after
+                you reopen Wanderlist. They do not sync across devices.
               </p>
             </div>
           </section>

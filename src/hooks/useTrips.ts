@@ -49,6 +49,12 @@ export const useTrips = () => {
     );
   };
 
+  const deleteTrip = (id: number) => {
+    setTrips((previousTrips) =>
+      previousTrips.filter((trip) => trip.id !== id),
+    );
+  };
+
   const updateTripStatus = (id: number, status: TripStatus) => {
     setTrips((previousTrips) =>
       previousTrips.map((trip) =>
@@ -57,5 +63,5 @@ export const useTrips = () => {
     );
   };
 
-  return { trips, addTrip, updateTrip, updateTripStatus };
+  return { trips, addTrip, updateTrip, deleteTrip, updateTripStatus };
 };
