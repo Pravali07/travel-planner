@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Trip } from "../types/trips";
 import type { FavouriteCollection } from "../types/collections";
@@ -43,6 +43,9 @@ function BucketListPage() {
   const [showAllUpcomingTrips, setShowAllUpcomingTrips] = useState(false);
   const [isCompletedTripsOpen, setIsCompletedTripsOpen] = useState(false);
   const [isUpcomingTripsOpen, setIsUpcomingTripsOpen] = useState(false);
+  const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
+  const [isDeletingTrip, setIsDeletingTrip] = useState(false);
+  const [tripDeleteError, setTripDeleteError] = useState<string | null>(null);
 
   const completedTrips = trips.filter((trip) => trip.status === "completed");
   const upcomingTrips = trips.filter((trip) => trip.status === "planned");
@@ -60,24 +63,61 @@ function BucketListPage() {
     setIsTripModalOpen(true);
   };
 
-  const handleDeleteTrip = async (trip: Trip) => {
-    const confirmed = window.confirm(
-      `Delete "${trip.name}"? This will also permanently delete its itinerary, budget and saved photo memories. Its destinations will remain in your list.`,
-    );
+  const openDeleteTrip = (trip: Trip) => {
+    setTripDeleteError(null);
+    setTripToDelete(trip);
+  };
 
-    if (!confirmed) return;
+  const closeDeleteTrip = () => {
+    if (isDeletingTrip) return;
+    setTripToDelete(null);
+    setTripDeleteError(null);
+  };
+
+  const confirmDeleteTrip = async () => {
+    if (!tripToDelete || isDeletingTrip) return;
+
+    setIsDeletingTrip(true);
+    setTripDeleteError(null);
 
     try {
       // Keep the trip if photo cleanup fails, so its stored data is not orphaned.
-      await deleteTripPhotos(trip.id);
-      deleteTrip(trip.id);
+      await deleteTripPhotos(tripToDelete.id);
+      deleteTrip(tripToDelete.id);
+      setTripToDelete(null);
     } catch (error) {
       console.error("Unable to delete trip:", error);
-      window.alert(
-        "We couldn't delete this trip. Please try again. Your trip has not been removed.",
+      setTripDeleteError(
+        "We couldn't delete this trip. Your trip is still safe. Please try again.",
       );
+    } finally {
+      setIsDeletingTrip(false);
     }
   };
+
+  useEffect(() => {
+    if (!tripToDelete) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isDeletingTrip) {
+        closeDeleteTrip();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [tripToDelete, isDeletingTrip]);
 
   const openCreateCollection = () => {
     setEditingCollection(null);
@@ -189,7 +229,7 @@ function BucketListPage() {
                             trip={trip}
                             destinations={destinations}
                             onEdit={() => openEditTrip(trip)}
-                            onDelete={() => void handleDeleteTrip(trip)}
+                            onDelete={() => openDeleteTrip(trip)}
                           />
                         ))}
                       </div>
@@ -473,6 +513,117 @@ function BucketListPage() {
             }
             collection={editingCollection ?? undefined}
           />
+        )}
+
+
+        {tripToDelete && (
+          <div className="modal-backdrop fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#102c25]/55 p-4 backdrop-blur-md sm:p-6">
+            <button
+              type="button"
+              aria-label="Cancel trip deletion"
+              onClick={closeDeleteTrip}
+              disabled={isDeletingTrip}
+              className="absolute inset-0 h-full w-full cursor-default disabled:cursor-default"
+            />
+
+            <section
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-trip-title"
+              aria-describedby="delete-trip-description"
+              className="modal-panel relative z-10 w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/80 bg-white shadow-[0_30px_100px_rgba(7,25,20,0.32)]"
+            >
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f4] via-[#fff2ee] to-[#f8e8e2] px-6 pb-6 pt-7 sm:px-8">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#e9b7ad]/25 blur-3xl"
+                />
+                <div className="relative flex items-start justify-between gap-4">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl border border-[#f0d0ca] bg-white/80 text-[#bd6570] shadow-sm">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="h-6 w-6"
+                    >
+                      <path
+                        d="M4.5 7h15M9 7V4.8h6V7m3 0-.8 12H6.8L6 7m3.5 4v4.5m5-4.5v4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeDeleteTrip}
+                    disabled={isDeletingTrip}
+                    aria-label="Close dialog"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e8d7d1] bg-white/70 text-[#8f7771] transition hover:rotate-90 hover:bg-white hover:text-[#654d48] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bd6570] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span aria-hidden="true" className="text-xl leading-none">×</span>
+                  </button>
+                </div>
+
+                <div className="relative mt-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b47770]">
+                    Remove trip
+                  </p>
+                  <h2
+                    id="delete-trip-title"
+                    className="mt-2 break-words font-serif text-2xl font-semibold tracking-[-0.04em] text-[#183f35]"
+                  >
+                    Delete {tripToDelete.name}?
+                  </h2>
+                  <p
+                    id="delete-trip-description"
+                    className="mt-2 text-sm leading-6 text-[#786d68]"
+                  >
+                    This permanently deletes the trip, its itinerary, budget and
+                    saved photo memories. The destinations in this trip will
+                    remain in your list.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 px-6 py-5 sm:px-8">
+                {tripDeleteError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-[#f0d5d5] bg-[#fff6f6] px-3 py-2.5 text-xs leading-5 text-[#9b4e4e]"
+                  >
+                    {tripDeleteError}
+                  </p>
+                )}
+                <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={closeDeleteTrip}
+                    disabled={isDeletingTrip}
+                    className="rounded-full border border-[#e5e8e1] bg-white px-5 py-3 text-sm font-semibold text-[#52645a] transition-all duration-200 hover:border-[#cbd9ce] hover:bg-[#f7f9f5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#91aa96] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void confirmDeleteTrip()}
+                    disabled={isDeletingTrip}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#b84f68] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#b84f68]/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#a9435c] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98b9b] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isDeletingTrip ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                        Deleting trip...
+                      </>
+                    ) : (
+                      "Delete trip"
+                    )}
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
         )}
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-center sm:flex-row sm:text-left">
