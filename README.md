@@ -32,8 +32,8 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 - Paste an existing itinerary and parse it into a day-wise timeline.
 - Edit day titles and individual activities, remove activities, and reorder them.
 - Print the itinerary or save it as a PDF through the browser.
-- Add photo memories to completed trips; images are stored in IndexedDB in the current browser.
-- Delete trips, including their saved photo memories.
+- Add and remove photo memories for completed trips; photo files are stored in IndexedDB in the current browser.
+- Delete trips through an in-app confirmation modal. The trip's itinerary, budget, and saved photo memories are removed; its destinations remain in your list.
 
 ### Create favourite collections
 - Create named collections for favourite destinations.
@@ -42,7 +42,8 @@ A personal travel bucket list and trip planner built with **React, TypeScript, V
 
 ### Keep your data
 - Destination status, trips, structured itineraries, estimated budgets, and favourite collections are saved in the browser using `localStorage`.
-- Trip photo files are stored separately in IndexedDB and remain available in the same browser on the same device.
+- Trip photo files are stored as blobs in IndexedDB, separately from trip data, and remain available in the same browser on the same device.
+- Removing an individual photo deletes it from IndexedDB. When a trip is deleted, Wanderlist removes its photo records before deleting the trip; if photo cleanup fails, the trip remains saved.
 - Data currently stays in the browser where it was created; account-based cloud sync is not implemented yet.
 
 ## Architecture
